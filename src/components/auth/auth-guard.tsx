@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { LayoutGrid, Lock } from 'lucide-react';
 import { Alert, Button, Card, ThemeToggle } from '@/src/components/ui';
+import { DashboardWorkspace } from '@/src/components/dashboard/dashboard-workspace';
 import { useAuth } from './auth-provider';
 
 export function AuthGuard({ children }: { children: ReactNode }) {
   const { user, isLoading, isConfigured } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading && isConfigured && !user) {
@@ -31,6 +33,15 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   }
 
   if (!isConfigured) {
+    if (previewOpen && pathname === '/dashboard') {
+      return (
+        <DashboardWorkspace
+          mode="preview"
+          onExitPreview={() => setPreviewOpen(false)}
+        />
+      );
+    }
+
     return (
       <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
         <header className="w-full border-b-2 border-sf-border bg-sf-surface">
@@ -70,11 +81,23 @@ export function AuthGuard({ children }: { children: ReactNode }) {
               </Alert>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/login">
-                <Button variant="primary">Go to Log In</Button>
-              </Link>
+              {pathname === '/dashboard' ? (
+                <>
+                  <Button variant="primary" onClick={() => setPreviewOpen(true)}>
+                    <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                    Preview dashboard UI
+                  </Button>
+                  <Link href="/login">
+                    <Button variant="surface">Go to Log In</Button>
+                  </Link>
+                </>
+              ) : (
+                <Link href="/login">
+                  <Button variant="primary">Go to Log In</Button>
+                </Link>
+              )}
               <Link href="/">
-                <Button variant="surface">Back to Home</Button>
+                <Button variant="outline">Back to Home</Button>
               </Link>
             </div>
           </Card>

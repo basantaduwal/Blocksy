@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useUIStore } from '@/src/stores/ui-store';
+import { applyThemeToDom, useUIStore } from '@/src/stores/ui-store';
 
 /**
  * Hydrates persisted preferences on the client and synchronizes theme polarity
@@ -20,13 +20,7 @@ export function useThemeSync() {
   }, [hydrated, hydratePreferences]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    if (accent === 'yellow') {
-      root.removeAttribute('data-accent');
-    } else {
-      root.setAttribute('data-accent', accent);
-    }
+    applyThemeToDom(theme, accent);
   }, [theme, accent]);
 
   return { theme, accent };
