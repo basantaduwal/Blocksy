@@ -1,5 +1,5 @@
 /**
- * Pure formatting and string utilities shared across SiteForge.
+ * Pure formatting and string utilities shared across Blocksy.
  */
 
 export function slugify(value: string): string {

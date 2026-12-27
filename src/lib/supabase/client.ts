@@ -6,14 +6,14 @@ let browserClient: SupabaseClient<Database> | null = null;
 
 export function getSupabaseClientEnvStatus() {
   return inspectClientEnv({
-    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
-    VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   });
 }
 
 /**
- * Returns a memoized browser Supabase client when VITE_SUPABASE_URL and
- * VITE_SUPABASE_ANON_KEY are configured, or null during local foundation setup.
+ * Returns a memoized browser Supabase client when NEXT_PUBLIC_SUPABASE_URL and
+ * NEXT_PUBLIC_SUPABASE_ANON_KEY are configured, or null during local foundation setup.
  */
 export function getSupabaseBrowserClient(): SupabaseClient<Database> | null {
   if (browserClient) {
@@ -25,8 +25,8 @@ export function getSupabaseBrowserClient(): SupabaseClient<Database> | null {
     return null;
   }
 
-  const url = import.meta.env.VITE_SUPABASE_URL as string;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
 
   browserClient = createClient<Database>(url, anonKey, {
     auth: {

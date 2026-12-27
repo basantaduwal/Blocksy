@@ -1,3 +1,5 @@
+'use client';
+
 import { Check, Moon, Sun } from 'lucide-react';
 import {
   Badge,
@@ -59,8 +61,8 @@ export function FoundationWorkbench() {
                 From an idea to a website, in seconds.
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-sf-ink-muted">
-                This workbench verifies SiteForge&apos;s Modern Neubrutalist tokens, accessible UI
-                primitives, modular TypeScript architecture, Zod schema validation, and Supabase
+                This workbench verifies Blocksy&apos;s Modern Neubrutalist tokens, accessible UI
+                primitives, Next.js 16 App Router architecture, Zod schema validation, and Supabase
                 database prep before building Phase 2.
               </p>
             </div>
@@ -171,7 +173,7 @@ export function FoundationWorkbench() {
 
       <footer className="border-t-2 border-sf-border bg-sf-surface py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-sm text-sf-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="font-display font-bold text-sf-ink">SiteForge</p>
+          <p className="font-display font-bold text-sf-ink">Blocksy</p>
           <p>Phase 1 Foundation Workbench · Awaiting approval for Phase 2</p>
         </div>
       </footer>

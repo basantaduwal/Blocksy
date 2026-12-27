@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Zod validation schemas for SiteForge structured website generation.
+ * Zod validation schemas for Blocksy structured website generation.
  * Every AI-generated response MUST pass safeParse before rendering.
  */
 

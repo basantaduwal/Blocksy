@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src/components/ui';
 
 const surfaceTokens = [
@@ -22,7 +24,7 @@ export function TokensSection() {
       <div className="mb-8">
         <p className="text-sm font-semibold text-sf-ink-muted">01. Design Tokens</p>
         <h2 className="mt-1 font-display text-3xl font-extrabold text-sf-ink">
-          Official SiteForge Palette
+          Official Blocksy Palette
         </h2>
         <p className="mt-2 max-w-2xl text-base leading-relaxed text-sf-ink-muted">
           All surfaces, borders, hard offset shadows, and accent colors flow from CSS custom

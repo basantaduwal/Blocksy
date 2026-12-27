@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * SiteForge Design Tokens — Official Modern Neubrutalist Palette
- * --------------------------------------------------------------
+ * Blocksy Design Tokens — Official Modern Neubrutalist Palette
+ * ------------------------------------------------------------
  * Warm White:      #FDFBF6 (primary application background)
  * Pure White:      #FFFFFF (inputs, panels, and card surfaces)
  * Near Black:      #171717 (text, borders, hard shadows, key UI)
@@ -73,10 +73,10 @@
   --sf-shadow-md: 4px 4px 0 0 var(--sf-shadow-color);
   --sf-shadow-lg: 6px 6px 0 0 var(--sf-shadow-color);
 
-  /* Typography */
-  --sf-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --sf-font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --sf-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Typography (bound to next/font/google CSS variables in layout.tsx) */
+  --sf-font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --sf-font-body: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --sf-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Focus Ring */
   --sf-focus-ring: #171717;

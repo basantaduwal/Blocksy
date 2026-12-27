@@ -1,5 +1,5 @@
 {
-  "name": "SiteForge",
+  "name": "Blocksy",
   "description": "From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

@@ -1,5 +1,5 @@
 /**
- * Core TypeScript definitions for SiteForge's structured website JSON schema.
+ * Core TypeScript definitions for Blocksy's structured website JSON schema.
  * Generated websites are rendered exclusively via approved React components
  * inside the website renderer — never via arbitrary executable JavaScript.
  */

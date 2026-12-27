@@ -1,4 +1,6 @@
-import { Button } from '@/src/components/ui';
+'use client';
+
+import { Button, ThemeToggle } from '@/src/components/ui';
 
 export interface StudioHeaderProps {
   onOpenDialog: () => void;
@@ -19,7 +21,7 @@ export function StudioHeader({ onOpenDialog }: StudioHeaderProps) {
           href="#top"
           className="font-display text-xl font-extrabold tracking-tight text-sf-ink whitespace-nowrap shrink-0"
         >
-          SiteForge
+          Blocksy
         </a>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
@@ -34,9 +36,12 @@ export function StudioHeader({ onOpenDialog }: StudioHeaderProps) {
           ))}
         </nav>
 
-        <Button size="sm" onClick={onOpenDialog}>
-          Preview Dialog
-        </Button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeToggle />
+          <Button size="sm" onClick={onOpenDialog}>
+            Preview Dialog
+          </Button>
+        </div>
       </div>
     </header>
   );

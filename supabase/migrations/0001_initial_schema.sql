@@ -1,4 +1,4 @@
--- SiteForge Phase 1 — Initial PostgreSQL Schema for Supabase
+-- Blocksy Phase 1 — Initial PostgreSQL Schema for Supabase
 -- Run via Supabase CLI or SQL Editor when connecting your project in Phase 2/3.
 -- Enforces strict Row Level Security (RLS) so users can only access their own records.
 

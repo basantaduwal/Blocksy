@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import {
   Alert,
@@ -96,12 +98,13 @@ const INVALID_SAMPLE_JSON = JSON.stringify(
 );
 
 const folderMap = [
+  { path: 'src/app/', role: 'Next.js 16 App Router layout, pages, globals.css, and upcoming API routes' },
   { path: 'src/components/ui/', role: 'Neubrutalist primitives (Button, Input, Card, Badge, Dialog, Tabs, Alert)' },
   { path: 'src/components/layout/', role: 'Application shells, top bar, and shared layout sections' },
   { path: 'src/lib/validations/', role: 'Zod schemas for AI website JSON, env inspection, and forms' },
   { path: 'src/lib/supabase/', role: 'Browser & request-scoped server Supabase client factories' },
   { path: 'src/lib/ai/', role: 'Vendor-agnostic WebsiteAIProvider contract and registry' },
-  { path: 'src/stores/', role: 'Zustand stores for shared UI and upcoming editor state' },
+  { path: 'src/stores/', role: 'SSR-safe Zustand stores for shared UI and upcoming editor state' },
   { path: 'src/types/', role: 'Database row types and structured website JSON definitions' },
   { path: 'supabase/migrations/', role: 'Version-controlled PostgreSQL schema with strict RLS policies' },
 ];
@@ -176,8 +179,8 @@ export function ArchitectureSection() {
                 <CardHeader>
                   <CardTitle>Runtime & Module Layout</CardTitle>
                   <CardDescription>
-                    Built on React 19 + Vite 8 + Tailwind CSS v4 + TypeScript (Express backend ready
-                    for Phase 4 AI routes).
+                    Built on Next.js 16 App Router + React 19 + Tailwind CSS v4 + TypeScript (Route
+                    Handlers ready for Phase 4 AI endpoints).
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

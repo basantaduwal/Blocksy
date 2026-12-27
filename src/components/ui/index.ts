@@ -21,3 +21,4 @@ export { Badge, badgeVariants, type BadgeProps } from './badge';
 export { Dialog, type DialogProps } from './dialog';
 export { Tabs, type TabsProps, type TabItem } from './tabs';
 export { Alert, type AlertProps } from './alert';
+export { ThemeToggle, type ThemeToggleProps } from './theme-toggle';

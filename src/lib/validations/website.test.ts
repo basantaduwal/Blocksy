@@ -85,7 +85,7 @@ test('validateWebsitePayload rejects unknown section types and extra keys', () =
 
 test('email and prompt schemas reject empty or malformed inputs', () => {
   assert.equal(emailInputSchema.safeParse('not-an-email').success, false);
-  assert.equal(emailInputSchema.safeParse('team@siteforge.app').success, true);
+  assert.equal(emailInputSchema.safeParse('team@blocksy.app').success, true);
   assert.equal(promptInputSchema.safeParse('too short').success, false);
   assert.equal(
     promptInputSchema.safeParse('Build a clean bakery website with menu and contact form.').success,
@@ -95,14 +95,17 @@ test('email and prompt schemas reject empty or malformed inputs', () => {
 
 test('inspectClientEnv flags placeholder Supabase values as unconfigured', () => {
   const status = inspectClientEnv({
-    VITE_SUPABASE_URL: 'https://YOUR_PROJECT_REF.supabase.co',
-    VITE_SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+    NEXT_PUBLIC_SUPABASE_URL: 'https://YOUR_PROJECT_REF.supabase.co',
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
   });
   assert.equal(status.supabaseConfigured, false);
-  assert.deepEqual(status.missingClientVars, ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']);
+  assert.deepEqual(status.missingClientVars, [
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  ]);
 });
 
 test('format utilities produce clean slugs and truncated labels', () => {
-  assert.equal(slugify('SiteForge — AI Studio!'), 'siteforge-ai-studio');
+  assert.equal(slugify('Blocksy — AI Studio!'), 'blocksy-ai-studio');
   assert.equal(truncateText('Hello World', 5), 'Hell…');
 });

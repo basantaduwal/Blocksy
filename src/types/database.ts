@@ -8,15 +8,15 @@ import type { WebsiteSchema } from './website';
 export type ProjectStatus = 'draft' | 'published' | 'archived';
 export type GenerationStatus = 'pending' | 'succeeded' | 'failed';
 
-export interface ProfileRow {
+export type ProfileRow = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ProjectRow {
+export type ProjectRow = {
   id: string;
   user_id: string;
   name: string;
@@ -26,17 +26,17 @@ export interface ProjectRow {
   current_version_id: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface WebsiteVersionRow {
+export type WebsiteVersionRow = {
   id: string;
   project_id: string;
   version_number: number;
   website_schema: WebsiteSchema;
   created_at: string;
-}
+};
 
-export interface GenerationRow {
+export type GenerationRow = {
   id: string;
   project_id: string;
   user_id: string;
@@ -45,15 +45,16 @@ export interface GenerationRow {
   status: GenerationStatus;
   error_message: string | null;
   created_at: string;
-}
+};
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       profiles: {
         Row: ProfileRow;
         Insert: Omit<ProfileRow, 'created_at' | 'updated_at'>;
         Update: Partial<Pick<ProfileRow, 'full_name' | 'avatar_url'>>;
+        Relationships: [];
       };
       projects: {
         Row: ProjectRow;
@@ -64,17 +65,32 @@ export interface Database {
         Update: Partial<
           Pick<ProjectRow, 'name' | 'description' | 'status' | 'thumbnail_url' | 'current_version_id'>
         >;
+        Relationships: [];
       };
       website_versions: {
         Row: WebsiteVersionRow;
         Insert: Omit<WebsiteVersionRow, 'id' | 'created_at'> & { id?: string };
-        Update: never;
+        Update: Record<string, never>;
+        Relationships: [];
       };
       generations: {
         Row: GenerationRow;
         Insert: Omit<GenerationRow, 'id' | 'created_at'> & { id?: string };
         Update: Partial<Pick<GenerationRow, 'response' | 'status' | 'error_message'>>;
+        Relationships: [];
       };
     };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
-}
+};
