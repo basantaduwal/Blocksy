@@ -1,0 +1,296 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * SiteForge Design Tokens — Official Modern Neubrutalist Palette
+ * --------------------------------------------------------------
+ * Warm White:      #FDFBF6 (primary application background)
+ * Pure White:      #FFFFFF (inputs, panels, and card surfaces)
+ * Near Black:      #171717 (text, borders, hard shadows, key UI)
+ * Electric Yellow: #FFE66D (primary actions & highlights)
+ * Coral:           #FF8A5B (secondary accent & highlight cards)
+ * Mint:            #A8E6CF (secondary accent & verified states)
+ * Lavender:        #B8A1FF (secondary accent & featured/info blocks)
+ *
+ * Note: Generated user websites NEVER inherit these editor tokens.
+ */
+
+:root {
+  /* Core Neutral Canvas & Surfaces */
+  --sf-canvas: #fdfbf6;
+  --sf-surface: #ffffff;
+  --sf-surface-muted: #f4f0e6;
+  --sf-surface-elevated: #ffffff;
+
+  /* Foreground Typography, Borders & Hard Shadows */
+  --sf-ink: #171717;
+  --sf-ink-muted: #4a4843;
+  --sf-ink-subtle: #66635b;
+  --sf-border: #171717;
+  --sf-shadow-color: #171717;
+
+  /* Primary Action Accent — Electric Yellow (switchable via data-accent) */
+  --sf-accent: #ffe66d;
+  --sf-accent-hover: #ffd93b;
+  --sf-accent-ink: #171717;
+
+  /* Official Secondary Accents — Coral, Mint, Lavender */
+  --sf-secondary: #ff8a5b;
+  --sf-secondary-hover: #f47542;
+  --sf-secondary-ink: #171717;
+
+  --sf-mint: #a8e6cf;
+  --sf-mint-hover: #8fd9be;
+  --sf-mint-ink: #171717;
+
+  --sf-lavender: #b8a1ff;
+  --sf-lavender-hover: #a388f8;
+  --sf-lavender-ink: #171717;
+
+  /* Semantic Feedback Tokens (harmonized with official palette, WCAG AAA/AA) */
+  --sf-success: #171717;
+  --sf-success-surface: #a8e6cf;
+  --sf-success-ink: #171717;
+  --sf-warning: #171717;
+  --sf-warning-surface: #ffe66d;
+  --sf-warning-ink: #171717;
+  --sf-danger: #c92a2a;
+  --sf-danger-surface: #ffe3e3;
+  --sf-danger-ink: #7f1d1d;
+  --sf-info: #171717;
+  --sf-info-surface: #b8a1ff;
+  --sf-info-ink: #171717;
+
+  /* Neubrutalist Geometry: Bold 2px–3px Borders & Hard Offset Shadows (No Blur) */
+  --sf-border-width: 2px;
+  --sf-border-width-thick: 3px;
+  --sf-radius-none: 0px;
+  --sf-radius-sm: 2px;
+  --sf-radius-md: 4px;
+  --sf-radius-lg: 6px;
+
+  --sf-shadow-sm: 2px 2px 0 0 var(--sf-shadow-color);
+  --sf-shadow-md: 4px 4px 0 0 var(--sf-shadow-color);
+  --sf-shadow-lg: 6px 6px 0 0 var(--sf-shadow-color);
+
+  /* Typography */
+  --sf-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --sf-font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --sf-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Focus Ring */
+  --sf-focus-ring: #171717;
+}
+
+.dark {
+  --sf-canvas: #171717;
+  --sf-surface: #212121;
+  --sf-surface-muted: #2c2b28;
+  --sf-surface-elevated: #262523;
+
+  --sf-ink: #fdfbf6;
+  --sf-ink-muted: #cfcbc2;
+  --sf-ink-subtle: #a8a399;
+  --sf-border: #fdfbf6;
+  --sf-shadow-color: #52504a;
+
+  --sf-accent: #ffe66d;
+  --sf-accent-hover: #ffd93b;
+  --sf-accent-ink: #171717;
+
+  --sf-secondary: #ff8a5b;
+  --sf-secondary-hover: #f47542;
+  --sf-secondary-ink: #171717;
+
+  --sf-mint: #a8e6cf;
+  --sf-mint-hover: #8fd9be;
+  --sf-mint-ink: #171717;
+
+  --sf-lavender: #b8a1ff;
+  --sf-lavender-hover: #a388f8;
+  --sf-lavender-ink: #171717;
+
+  --sf-success: #a8e6cf;
+  --sf-success-surface: #1d352d;
+  --sf-success-ink: #d4f5e8;
+  --sf-warning: #ffe66d;
+  --sf-warning-surface: #332e14;
+  --sf-warning-ink: #fff3b0;
+  --sf-danger: #ff8787;
+  --sf-danger-surface: #381818;
+  --sf-danger-ink: #ffd4d4;
+  --sf-info: #b8a1ff;
+  --sf-info-surface: #292242;
+  --sf-info-ink: #dfd4ff;
+
+  --sf-focus-ring: #ffe66d;
+}
+
+/* Switchable Official Accent Presets */
+[data-accent="coral"] {
+  --sf-accent: #ff8a5b;
+  --sf-accent-hover: #f47542;
+  --sf-accent-ink: #171717;
+}
+.dark[data-accent="coral"] {
+  --sf-accent: #ff8a5b;
+  --sf-accent-hover: #ffa07a;
+  --sf-accent-ink: #171717;
+}
+
+[data-accent="mint"] {
+  --sf-accent: #a8e6cf;
+  --sf-accent-hover: #8fd9be;
+  --sf-accent-ink: #171717;
+}
+.dark[data-accent="mint"] {
+  --sf-accent: #a8e6cf;
+  --sf-accent-hover: #c0f0dd;
+  --sf-accent-ink: #171717;
+}
+
+[data-accent="lavender"] {
+  --sf-accent: #b8a1ff;
+  --sf-accent-hover: #a388f8;
+  --sf-accent-ink: #171717;
+}
+.dark[data-accent="lavender"] {
+  --sf-accent: #b8a1ff;
+  --sf-accent-hover: #cab8ff;
+  --sf-accent-ink: #171717;
+}
+
+/* Map semantic tokens into Tailwind v4 utilities */
+@theme inline {
+  --color-sf-canvas: var(--sf-canvas);
+  --color-sf-surface: var(--sf-surface);
+  --color-sf-surface-muted: var(--sf-surface-muted);
+  --color-sf-surface-elevated: var(--sf-surface-elevated);
+
+  --color-sf-ink: var(--sf-ink);
+  --color-sf-ink-muted: var(--sf-ink-muted);
+  --color-sf-ink-subtle: var(--sf-ink-subtle);
+  --color-sf-border: var(--sf-border);
+
+  --color-sf-accent: var(--sf-accent);
+  --color-sf-accent-hover: var(--sf-accent-hover);
+  --color-sf-accent-ink: var(--sf-accent-ink);
+
+  --color-sf-secondary: var(--sf-secondary);
+  --color-sf-secondary-hover: var(--sf-secondary-hover);
+  --color-sf-secondary-ink: var(--sf-secondary-ink);
+
+  --color-sf-mint: var(--sf-mint);
+  --color-sf-mint-hover: var(--sf-mint-hover);
+  --color-sf-mint-ink: var(--sf-mint-ink);
+
+  --color-sf-lavender: var(--sf-lavender);
+  --color-sf-lavender-hover: var(--sf-lavender-hover);
+  --color-sf-lavender-ink: var(--sf-lavender-ink);
+
+  --color-sf-success: var(--sf-success);
+  --color-sf-success-surface: var(--sf-success-surface);
+  --color-sf-success-ink: var(--sf-success-ink);
+
+  --color-sf-warning: var(--sf-warning);
+  --color-sf-warning-surface: var(--sf-warning-surface);
+  --color-sf-warning-ink: var(--sf-warning-ink);
+
+  --color-sf-danger: var(--sf-danger);
+  --color-sf-danger-surface: var(--sf-danger-surface);
+  --color-sf-danger-ink: var(--sf-danger-ink);
+
+  --color-sf-info: var(--sf-info);
+  --color-sf-info-surface: var(--sf-info-surface);
+  --color-sf-info-ink: var(--sf-info-ink);
+
+  --font-display: var(--sf-font-display);
+  --font-sans: var(--sf-font-body);
+  --font-mono: var(--sf-font-mono);
+
+  --radius-sf-none: var(--sf-radius-none);
+  --radius-sf-sm: var(--sf-radius-sm);
+  --radius-sf-md: var(--sf-radius-md);
+  --radius-sf-lg: var(--sf-radius-lg);
+
+  --shadow-sf-sm: var(--sf-shadow-sm);
+  --shadow-sf-md: var(--sf-shadow-md);
+  --shadow-sf-lg: var(--sf-shadow-lg);
+}
+
+@layer base {
+  html {
+    background-color: var(--sf-canvas);
+    color: var(--sf-ink);
+    font-family: var(--sf-font-body);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--sf-canvas);
+    color: var(--sf-ink);
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--sf-font-display);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--sf-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .sf-border {
+    border: var(--sf-border-width) solid var(--sf-border);
+  }
+  .sf-border-thick {
+    border: var(--sf-border-width-thick) solid var(--sf-border);
+  }
+  .sf-shadow-sm {
+    box-shadow: var(--sf-shadow-sm);
+  }
+  .sf-shadow-md {
+    box-shadow: var(--sf-shadow-md);
+  }
+  .sf-shadow-lg {
+    box-shadow: var(--sf-shadow-lg);
+  }
+  .sf-pressable {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sf-pressable:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--sf-shadow-md);
+  }
+  .sf-pressable:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--sf-shadow-color);
+  }
+}
