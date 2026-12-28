@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
+import { formatSupabaseDbError } from '@/src/lib/supabase/errors';
 import { projectIdSchema, updateProjectSchema } from '@/src/lib/validations/project';
 
 interface RouteContext {
@@ -26,7 +27,11 @@ export async function GET(request: Request, context: RouteContext) {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: 'Unable to load project right now.' }, { status: 500 });
+    console.error('[api/projects/[id] GET]', error.code, error.message);
+    return NextResponse.json(
+      { error: formatSupabaseDbError(error, 'Unable to load project right now.') },
+      { status: 500 }
+    );
   }
   if (!data) {
     return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
@@ -83,7 +88,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: 'Unable to update project right now.' }, { status: 500 });
+    console.error('[api/projects/[id] PATCH]', error.code, error.message);
+    return NextResponse.json(
+      { error: formatSupabaseDbError(error, 'Unable to update project right now.') },
+      { status: 500 }
+    );
   }
   if (!data) {
     return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
@@ -113,7 +122,11 @@ export async function DELETE(request: Request, context: RouteContext) {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: 'Unable to delete project right now.' }, { status: 500 });
+    console.error('[api/projects/[id] DELETE]', error.code, error.message);
+    return NextResponse.json(
+      { error: formatSupabaseDbError(error, 'Unable to delete project right now.') },
+      { status: 500 }
+    );
   }
   if (!data) {
     return NextResponse.json({ error: 'Project not found.' }, { status: 404 });

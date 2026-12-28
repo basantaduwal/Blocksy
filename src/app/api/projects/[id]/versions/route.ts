@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
+import { formatSupabaseDbError } from '@/src/lib/supabase/errors';
 import { projectIdSchema } from '@/src/lib/validations/project';
 import { websiteSchema } from '@/src/lib/validations/website';
 
@@ -46,8 +47,10 @@ export async function GET(request: Request, context: RouteContext) {
     ]);
 
   if (versionsError || generationsError) {
+    const dbErr = versionsError ?? generationsError;
+    console.error('[api/projects/[id]/versions GET]', dbErr?.code, dbErr?.message);
     return NextResponse.json(
-      { error: 'Unable to load project versions right now.' },
+      { error: formatSupabaseDbError(dbErr, 'Unable to load project versions right now.') },
       { status: 500 }
     );
   }
@@ -135,8 +138,11 @@ export async function POST(request: Request, context: RouteContext) {
     .single();
 
   if (insertError || !versionRow) {
+    if (insertError) {
+      console.error('[api/projects/[id]/versions POST]', insertError.code, insertError.message);
+    }
     return NextResponse.json(
-      { error: 'Unable to save website version right now.' },
+      { error: formatSupabaseDbError(insertError, 'Unable to save website version right now.') },
       { status: 500 }
     );
   }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
+import { formatSupabaseDbError } from '@/src/lib/supabase/errors';
 import { createProjectSchema } from '@/src/lib/validations/project';
 
 export async function GET(request: Request) {
@@ -15,9 +16,9 @@ export async function GET(request: Request) {
     .order('updated_at', { ascending: false });
 
   if (error) {
-    console.error('[GET /api/projects] Supabase error:', error);
+    console.error('[api/projects GET]', error.code, error.message);
     return NextResponse.json(
-      { error: 'Unable to load projects right now.', details: process.env.NODE_ENV !== 'production' ? error.message : undefined },
+      { error: formatSupabaseDbError(error, 'Unable to load projects right now.') },
       { status: 500 }
     );
   }
@@ -59,9 +60,11 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
-    console.error('[POST /api/projects] Supabase error:', error);
+    if (error) {
+      console.error('[api/projects POST]', error.code, error.message);
+    }
     return NextResponse.json(
-      { error: 'Unable to create project right now.', details: process.env.NODE_ENV !== 'production' ? error?.message : undefined },
+      { error: formatSupabaseDbError(error, 'Unable to create project right now.') },
       { status: 500 }
     );
   }
