@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
+import { formatSupabaseDbError } from '@/src/lib/supabase/errors';
 import { buildDuplicateProjectName } from '@/src/lib/utils/projects';
 import { projectIdSchema } from '@/src/lib/validations/project';
 
@@ -27,7 +28,11 @@ export async function POST(request: Request, context: RouteContext) {
     .maybeSingle();
 
   if (lookupError) {
-    return NextResponse.json({ error: 'Unable to duplicate project right now.' }, { status: 500 });
+    console.error('[api/projects/[id]/duplicate lookup]', lookupError.code, lookupError.message);
+    return NextResponse.json(
+      { error: formatSupabaseDbError(lookupError, 'Unable to duplicate project right now.') },
+      { status: 500 }
+    );
   }
   if (!source) {
     return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
@@ -46,7 +51,13 @@ export async function POST(request: Request, context: RouteContext) {
     .single();
 
   if (insertError || !created) {
-    return NextResponse.json({ error: 'Unable to duplicate project right now.' }, { status: 500 });
+    if (insertError) {
+      console.error('[api/projects/[id]/duplicate insert]', insertError.code, insertError.message);
+    }
+    return NextResponse.json(
+      { error: formatSupabaseDbError(insertError, 'Unable to duplicate project right now.') },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ project: created }, { status: 201 });

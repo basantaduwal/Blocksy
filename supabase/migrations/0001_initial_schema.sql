@@ -47,11 +47,21 @@ create table if not exists public.website_versions (
 
 create index if not exists idx_website_versions_project_id on public.website_versions(project_id);
 
-alter table public.projects
-  add constraint fk_projects_current_version
-  foreign key (current_version_id)
-  references public.website_versions(id)
-  on delete set null;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'fk_projects_current_version'
+      and conrelid = 'public.projects'::regclass
+  ) then
+    alter table public.projects
+      add constraint fk_projects_current_version
+      foreign key (current_version_id)
+      references public.website_versions(id)
+      on delete set null;
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------------------
 -- 4. AI Generations Audit Log
@@ -119,34 +129,41 @@ alter table public.website_versions enable row level security;
 alter table public.generations enable row level security;
 
 -- Profiles
+drop policy if exists "Users can view their own profile" on public.profiles;
 create policy "Users can view their own profile"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
 -- Projects
+drop policy if exists "Users can view their own projects" on public.projects;
 create policy "Users can view their own projects"
   on public.projects for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can create their own projects" on public.projects;
 create policy "Users can create their own projects"
   on public.projects for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own projects" on public.projects;
 create policy "Users can update their own projects"
   on public.projects for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own projects" on public.projects;
 create policy "Users can delete their own projects"
   on public.projects for delete
   using (auth.uid() = user_id);
 
 -- Website Versions (scoped through owning project)
+drop policy if exists "Users can view versions of their own projects" on public.website_versions;
 create policy "Users can view versions of their own projects"
   on public.website_versions for select
   using (
@@ -157,6 +174,7 @@ create policy "Users can view versions of their own projects"
     )
   );
 
+drop policy if exists "Users can insert versions for their own projects" on public.website_versions;
 create policy "Users can insert versions for their own projects"
   on public.website_versions for insert
   with check (
@@ -168,10 +186,12 @@ create policy "Users can insert versions for their own projects"
   );
 
 -- Generations
+drop policy if exists "Users can view their own generations" on public.generations;
 create policy "Users can view their own generations"
   on public.generations for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert generations for their own projects" on public.generations;
 create policy "Users can insert generations for their own projects"
   on public.generations for insert
   with check (
@@ -183,7 +203,11 @@ create policy "Users can insert generations for their own projects"
     )
   );
 
+drop policy if exists "Users can update their own generations" on public.generations;
 create policy "Users can update their own generations"
   on public.generations for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Ask PostgREST to reload its schema cache immediately after migration
+notify pgrst, 'reload schema';

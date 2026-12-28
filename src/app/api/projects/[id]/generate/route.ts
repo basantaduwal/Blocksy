@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getGeminiProvider } from '@/src/lib/ai/providers';
 import { GeminiGenerationError } from '@/src/lib/ai/providers/gemini';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
+import { formatSupabaseDbError } from '@/src/lib/supabase/errors';
 import { generateWebsiteRequestSchema } from '@/src/lib/validations/generation';
 import { projectIdSchema } from '@/src/lib/validations/project';
 
@@ -65,8 +66,16 @@ export async function POST(request: Request, context: RouteContext) {
     .single();
 
   if (generationInsertError || !generationRow) {
+    if (generationInsertError) {
+      console.error('[api/projects/[id]/generate insert]', generationInsertError.code, generationInsertError.message);
+    }
     return NextResponse.json(
-      { error: 'Unable to start generation record. Ensure database migrations have been applied.' },
+      {
+        error: formatSupabaseDbError(
+          generationInsertError,
+          'Unable to start generation record. Ensure database migrations have been applied.'
+        ),
+      },
       { status: 500 }
     );
   }
