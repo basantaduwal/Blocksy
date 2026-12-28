@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/src/components/auth/auth-provider';
-import { Button, ThemeToggle } from '@/src/components/ui';
+import { BlocksyLogo, Button, ThemeToggle } from '@/src/components/ui';
 
 export function LandingHeader() {
   const { user } = useAuth();
@@ -12,9 +12,10 @@ export function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="font-display text-xl font-extrabold tracking-tight text-sf-ink whitespace-nowrap shrink-0"
+          className="inline-flex items-center shrink-0 rounded-[4px]"
+          aria-label="Blocksy home"
         >
-          Blocksy
+          <BlocksyLogo size="md" />
         </Link>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-6">

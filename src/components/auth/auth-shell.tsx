@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Card, ThemeToggle } from '@/src/components/ui';
+import { BlocksyLogo, Card } from '@/src/components/ui';
 import { useThemeSync } from '@/src/hooks/use-theme';
 
 export interface AuthShellProps {
@@ -22,20 +22,18 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="font-display text-xl font-extrabold tracking-tight text-sf-ink whitespace-nowrap shrink-0"
+            className="inline-flex items-center shrink-0 rounded-[4px]"
+            aria-label="Blocksy home"
           >
-            Blocksy
+            <BlocksyLogo size="md" />
           </Link>
-          <div className="flex items-center gap-4 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted transition-colors hover:text-sf-ink hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to home
-            </Link>
-            <ThemeToggle />
-          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted transition-colors hover:text-sf-ink hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
+          </Link>
         </div>
       </header>
 

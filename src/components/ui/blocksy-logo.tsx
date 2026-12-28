@@ -1,0 +1,73 @@
+import { cn } from '@/src/lib/utils/cn';
+
+export interface BlocksyLogoProps {
+  size?: 'sm' | 'md' | 'lg';
+  showWordmark?: boolean;
+  className?: string;
+}
+
+const HEIGHT_CLASSES: Record<NonNullable<BlocksyLogoProps['size']>, string> = {
+  sm: 'h-7',
+  md: 'h-9',
+  lg: 'h-11',
+};
+
+const SPARKS_PATH =
+  'M90,11L96,13L121,75L119,80L102,87L97,86L71,25L71,21L74,18Z M25,59L29,59L77,97L78,102L65,119L59,119L20,88L11,83L10,78Z';
+
+const CUBE_OUTER_PATH =
+  'M277,64L316,82L361,107L395,123L403,129L406,228L394,247L412,259L416,265L417,355L416,359L371,401L277,432L212,456L192,461L63,381L62,158L99,125Z';
+
+const CUBE_LAVENDER_PATH =
+  'M116,153L114,154L116,354L191,398L189,190Z';
+
+const CUBE_CORAL_PATH =
+  'M276,84L154,127L133,135L131,138L184,166L197,172L203,172L352,124L352,122L336,113L280,84Z';
+
+const CUBE_YELLOW_B_PATH =
+  'M372,137L209,190L209,377L210,408L212,410L217,411L396,349L398,345L397,275L392,268L371,253L373,245L388,222L385,143L379,138Z M333,192L338,192L340,195L340,231L338,234L275,255L268,257L262,256L261,218L264,214Z M338,279L343,279L345,281L345,321L343,324L273,347L263,347L262,307L265,302Z';
+
+const WORDMARK_PATH =
+  'M620,144L674,144L673,340L620,340Z M952,144L1005,144L1006,236L1015,224L1035,189L1090,190L1088,198L1049,262L1090,329L1093,335L1092,338L1037,338L1007,286L1005,286L1005,339L952,338Z M503,147L577,147L602,170L602,219L590,233L608,250L609,307L608,312L580,341L460,340L460,149Z M709,187L786,187L810,209L811,313L789,339L710,340L687,318L686,213Z M846,187L919,188L941,210L940,250L896,250L896,231L894,229L872,229L870,231L871,294L895,294L897,272L941,273L941,311L918,339L845,339L836,332L823,317L822,215L825,208Z M1114,188L1200,188L1201,190L1201,223L1199,231L1138,231L1139,244L1186,244L1203,260L1203,315L1183,338L1148,339L1095,337L1095,294L1149,294L1160,292L1160,280L1113,280L1095,264L1094,211Z M1216,188L1268,188L1268,271L1270,273L1297,272L1298,188L1350,188L1350,334L1345,346L1335,355L1317,377L1217,377L1218,332L1296,332L1297,317L1234,317L1216,298Z M511,191L511,218L554,217L553,191Z M735,230L735,293L761,294L762,230Z M511,260L511,291L558,290L557,260Z M1016,367L1147,368L1150,369L1151,376L1145,405L1143,407L1019,400L904,400L810,404L640,420L524,437L462,449L456,447L453,433L453,424L459,421L559,405L675,390L851,374Z';
+
+/**
+ * Exact vector SVG recreation of the Blocksy logo mark.
+ * Crisp at every resolution with native light and dark theme adaptation.
+ */
+export function BlocksyLogo({ size = 'md', showWordmark = true, className }: BlocksyLogoProps) {
+  return (
+    <svg
+      viewBox={showWordmark ? '0 0 1360 472' : '0 0 432 472'}
+      fill="none"
+      role="img"
+      aria-label="Blocksy"
+      className={cn(HEIGHT_CLASSES[size], 'w-auto shrink-0 select-none', className)}
+    >
+      {/* Top-left energetic spark bars */}
+      <path d={SPARKS_PATH} fill="var(--sf-ink)" />
+
+      {/* Outer light rim only in dark mode so the chunky black cube pops off dark surfaces */}
+      <path
+        d={CUBE_OUTER_PATH}
+        fill="none"
+        stroke="var(--sf-border)"
+        strokeWidth="20"
+        strokeLinejoin="round"
+        className="hidden dark:block"
+      />
+
+      {/* Thick ink cube silhouette */}
+      <path d={CUBE_OUTER_PATH} fill="#141414" />
+
+      {/* Cube colored faces (exact negative-space contours from reference) */}
+      <path d={CUBE_LAVENDER_PATH} fill="#B098F4" />
+      <path d={CUBE_CORAL_PATH} fill="#FD936A" />
+      <path d={CUBE_YELLOW_B_PATH} fill="#FDE988" fillRule="evenodd" />
+
+      {/* Chamfered Blocksy wordmark & curved underline */}
+      {showWordmark ? (
+        <path d={WORDMARK_PATH} fill="var(--sf-ink)" fillRule="evenodd" />
+      ) : null}
+    </svg>
+  );
+}

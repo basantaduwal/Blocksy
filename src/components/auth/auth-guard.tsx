@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutGrid, Lock } from 'lucide-react';
-import { Alert, Button, Card, ThemeToggle } from '@/src/components/ui';
+import { Alert, BlocksyLogo, Button, Card, ThemeToggle } from '@/src/components/ui';
 import { DashboardWorkspace } from '@/src/components/dashboard/dashboard-workspace';
 import { useAuth } from './auth-provider';
 
@@ -46,8 +46,12 @@ export function AuthGuard({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
         <header className="w-full border-b-2 border-sf-border bg-sf-surface">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="font-display text-xl font-extrabold tracking-tight text-sf-ink">
-              Blocksy
+            <Link
+              href="/"
+              className="inline-flex items-center shrink-0 rounded-[4px]"
+              aria-label="Blocksy home"
+            >
+              <BlocksyLogo size="md" />
             </Link>
             <div className="flex items-center gap-3 shrink-0">
               <Link

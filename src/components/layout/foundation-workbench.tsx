@@ -3,6 +3,7 @@
 import { Check, Moon, Sun } from 'lucide-react';
 import {
   Badge,
+  BlocksyLogo,
   Button,
   Card,
   CardContent,
@@ -173,7 +174,7 @@ export function FoundationWorkbench() {
 
       <footer className="border-t-2 border-sf-border bg-sf-surface py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-sm text-sf-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="font-display font-bold text-sf-ink">Blocksy</p>
+          <BlocksyLogo size="sm" />
           <p>Phase 1 Foundation Workbench · Awaiting approval for Phase 2</p>
         </div>
       </footer>

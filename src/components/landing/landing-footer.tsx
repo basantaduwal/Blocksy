@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BlocksyLogo } from '@/src/components/ui';
 
 export function LandingFooter() {
   return (
@@ -8,9 +9,10 @@ export function LandingFooter() {
           <div className="max-w-xs">
             <Link
               href="/"
-              className="font-display text-xl font-extrabold tracking-tight text-sf-ink"
+              className="inline-flex items-center rounded-[4px]"
+              aria-label="Blocksy home"
             >
-              Blocksy
+              <BlocksyLogo size="md" />
             </Link>
             <p className="mt-2 text-sm text-sf-ink-muted">
               From an idea to a website, in seconds.

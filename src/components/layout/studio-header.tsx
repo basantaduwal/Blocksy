@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ThemeToggle } from '@/src/components/ui';
+import { BlocksyLogo, Button, ThemeToggle } from '@/src/components/ui';
 
 export interface StudioHeaderProps {
   onOpenDialog: () => void;
@@ -19,9 +19,10 @@ export function StudioHeader({ onOpenDialog }: StudioHeaderProps) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         <a
           href="#top"
-          className="font-display text-xl font-extrabold tracking-tight text-sf-ink whitespace-nowrap shrink-0"
+          className="inline-flex items-center shrink-0 rounded-[4px]"
+          aria-label="Blocksy top"
         >
-          Blocksy
+          <BlocksyLogo size="md" />
         </a>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-6">

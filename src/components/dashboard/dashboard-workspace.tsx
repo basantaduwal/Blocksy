@@ -16,7 +16,7 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import { Alert, Button, Card, Input, Select, ThemeToggle } from '@/src/components/ui';
+import { Alert, BlocksyLogo, Button, Card, Input, Select, ThemeToggle } from '@/src/components/ui';
 import { useAuth } from '@/src/components/auth/auth-provider';
 import {
   createProjectApi,
@@ -282,9 +282,10 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
         <div className="flex h-16 items-center justify-between border-b-2 border-sf-border px-5">
           <Link
             href="/"
-            className="font-display text-xl font-extrabold tracking-tight text-sf-ink whitespace-nowrap"
+            className="inline-flex items-center shrink-0 rounded-[4px]"
+            aria-label="Blocksy home"
           >
-            Blocksy
+            <BlocksyLogo size="md" />
           </Link>
           <button
             type="button"
