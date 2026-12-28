@@ -62,3 +62,23 @@ export async function generateWebsiteApi(
   }
   return (await res.json()) as GenerateWebsiteResponse;
 }
+
+export async function saveWebsiteVersionApi(
+  accessToken: string,
+  projectId: string,
+  schema: WebsiteSchema
+): Promise<WebsiteVersionRow> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/versions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ schema }),
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, 'Unable to save website version right now.'));
+  }
+  const data = (await res.json()) as { version: WebsiteVersionRow };
+  return data.version;
+}

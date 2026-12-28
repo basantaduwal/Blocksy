@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { ArrowRight, Check, ChevronDown, Mail, Quote } from 'lucide-react';
 import type { WebsiteButton, WebsiteSchema, WebsiteSection } from '@/src/types/website';
 import {
+  formatSectionTypeLabel,
   getAdaptiveBorderColor,
   getAdaptiveSurfaceColor,
   getContrastTextColor,
@@ -19,6 +20,8 @@ export type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
 export interface WebsiteRendererProps {
   schema: WebsiteSchema;
   viewport?: PreviewViewport;
+  selectedSectionId?: string | null;
+  onSelectSection?: (sectionId: string) => void;
 }
 
 const VIEWPORT_WIDTH_CLASS: Record<PreviewViewport, string> = {
@@ -814,7 +817,12 @@ function RenderSection({ section, ctx }: { section: WebsiteSection; ctx: RenderC
  * Isolated renderer for Blocksy WebsiteSchema JSON.
  * Uses only approved React section components — never injects raw HTML or JS.
  */
-export function WebsiteRenderer({ schema, viewport = 'desktop' }: WebsiteRendererProps) {
+export function WebsiteRenderer({
+  schema,
+  viewport = 'desktop',
+  selectedSectionId = null,
+  onSelectSection,
+}: WebsiteRendererProps) {
   const ctx: RenderContext = {
     schema,
     radius: getRadiusValue(schema.theme.borderRadius),
@@ -836,9 +844,42 @@ export function WebsiteRenderer({ schema, viewport = 'desktop' }: WebsiteRendere
         fontFamily: ctx.bodyFont,
       }}
     >
-      {schema.sections.map((section) => (
-        <RenderSection key={section.id} section={section} ctx={ctx} />
-      ))}
+      {schema.sections.map((section) => {
+        if (!onSelectSection) {
+          return <RenderSection key={section.id} section={section} ctx={ctx} />;
+        }
+
+        const isSelected = selectedSectionId === section.id;
+        return (
+          <div
+            key={section.id}
+            data-section-id={section.id}
+            onClick={() => onSelectSection(section.id)}
+            className={`group/section relative cursor-pointer transition-shadow ${
+              isSelected
+                ? 'z-10 ring-3 ring-inset ring-[#2451F5]'
+                : 'hover:ring-2 hover:ring-inset hover:ring-[#2451F5]/55'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectSection(section.id);
+              }}
+              aria-label={`Select ${formatSectionTypeLabel(section.type)} section ${section.id}`}
+              className={`absolute left-2 top-2 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[#171717] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-opacity ${
+                isSelected
+                  ? 'bg-[#2451F5] text-white opacity-100'
+                  : 'bg-[#FFE66D] text-[#171717] opacity-0 group-hover/section:opacity-100 focus:opacity-100'
+              }`}
+            >
+              {formatSectionTypeLabel(section.type)}
+            </button>
+            <RenderSection section={section} ctx={ctx} />
+          </div>
+        );
+      })}
     </div>
   );
 }

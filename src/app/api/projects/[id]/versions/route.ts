@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { authenticateSupabaseRequest } from '@/src/lib/supabase/auth-request';
 import { projectIdSchema } from '@/src/lib/validations/project';
+import { websiteSchema } from '@/src/lib/validations/website';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -56,4 +57,95 @@ export async function GET(request: Request, context: RouteContext) {
     versions: versions ?? [],
     generations: generations ?? [],
   });
+}
+
+export async function POST(request: Request, context: RouteContext) {
+  const auth = await authenticateSupabaseRequest(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.message }, { status: auth.status });
+  }
+
+  const { id } = await context.params;
+  if (!projectIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: 'Invalid project ID.' }, { status: 400 });
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
+  }
+
+  const candidate =
+    typeof rawBody === 'object' && rawBody !== null && 'schema' in rawBody
+      ? (rawBody as { schema: unknown }).schema
+      : null;
+
+  const parsed = websiteSchema.safeParse(candidate);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const path = issue && issue.path.length > 0 ? issue.path.join('.') : 'schema';
+    return NextResponse.json(
+      { error: `${path}: ${issue?.message ?? 'Invalid website schema.'}` },
+      { status: 400 }
+    );
+  }
+
+  // Enforce unique section IDs before saving.
+  const seenIds = new Set<string>();
+  for (const section of parsed.data.sections) {
+    if (seenIds.has(section.id)) {
+      return NextResponse.json(
+        { error: `Duplicate section id "${section.id}". Each section must have a unique id.` },
+        { status: 400 }
+      );
+    }
+    seenIds.add(section.id);
+  }
+
+  const { data: project, error: projectError } = await auth.supabase
+    .from('projects')
+    .select('id, user_id')
+    .eq('id', id)
+    .eq('user_id', auth.user.id)
+    .single();
+
+  if (projectError || !project) {
+    return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
+  }
+
+  const { data: latestVersions } = await auth.supabase
+    .from('website_versions')
+    .select('version_number')
+    .eq('project_id', project.id)
+    .order('version_number', { ascending: false })
+    .limit(1);
+
+  const nextVersionNumber = (latestVersions?.[0]?.version_number ?? 0) + 1;
+
+  const { data: versionRow, error: insertError } = await auth.supabase
+    .from('website_versions')
+    .insert({
+      project_id: project.id,
+      version_number: nextVersionNumber,
+      website_schema: parsed.data,
+    })
+    .select('id, project_id, version_number, website_schema, created_at')
+    .single();
+
+  if (insertError || !versionRow) {
+    return NextResponse.json(
+      { error: 'Unable to save website version right now.' },
+      { status: 500 }
+    );
+  }
+
+  await auth.supabase
+    .from('projects')
+    .update({ current_version_id: versionRow.id })
+    .eq('id', project.id)
+    .eq('user_id', auth.user.id);
+
+  return NextResponse.json({ version: versionRow }, { status: 201 });
 }

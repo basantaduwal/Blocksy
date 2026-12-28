@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import {
@@ -9,37 +9,82 @@ import {
   Code2,
   Copy,
   Eye,
+  FilePlus2,
   History,
   Layers,
   Loader2,
   Monitor,
+  Redo2,
+  Save,
   Smartphone,
   Sparkles,
   Tablet,
+  Undo2,
 } from 'lucide-react';
-import { Alert, Badge, Button, Card, Select, Textarea, ThemeToggle } from '@/src/components/ui';
+import {
+  Alert,
+  Badge,
+  BlocksyLogo,
+  Button,
+  Card,
+  Select,
+  Textarea,
+  ThemeToggle,
+} from '@/src/components/ui';
 import { useAuth } from '@/src/components/auth/auth-provider';
+import { PropertiesInspector } from '@/src/components/editor/properties-inspector';
+import { SectionListPanel } from '@/src/components/editor/section-list-panel';
 import {
   WebsiteRenderer,
   type PreviewViewport,
 } from '@/src/components/website-renderer/website-renderer';
-import { formatSectionTypeLabel } from '@/src/components/website-renderer/utils';
 import { useThemeSync } from '@/src/hooks/use-theme';
 import { SAMPLE_PREVIEW_WEBSITE } from '@/src/lib/ai/sample-schema';
 import { STARTER_GENERATION_PROMPTS, WEBSITE_STYLE_PRESETS } from '@/src/lib/ai/schema';
 import {
+  addSection,
+  addSectionItem,
+  createBlankWebsiteSchema,
+  deleteSection,
+  duplicateSection,
+  moveSection,
+  moveSectionItem,
+  removeSectionItem,
+  schemasEqual,
+  updateSection,
+  updateSectionContent,
+  updateSectionItem,
+  updateSiteMeta,
+  updateThemeConfig,
+} from '@/src/lib/editor/schema-ops';
+import {
   generateWebsiteApi,
   getProjectWorkspaceApi,
+  saveWebsiteVersionApi,
   type GenerationSummaryRow,
 } from '@/src/lib/projects/generator-api';
 import { formatRelativeDate } from '@/src/lib/utils/format';
 import { formatProjectStatusLabel, SAMPLE_PREVIEW_PROJECTS } from '@/src/lib/utils/projects';
 import { projectIdSchema } from '@/src/lib/validations/project';
-import { promptInputSchema } from '@/src/lib/validations/website';
+import { promptInputSchema, websiteSchema } from '@/src/lib/validations/website';
 import type { ProjectRow, WebsiteVersionRow } from '@/src/types/database';
-import type { WebsiteSchema, WebsiteThemeStyle } from '@/src/types/website';
+import type {
+  SectionType,
+  WebsiteSchema,
+  WebsiteSection,
+  WebsiteSectionContent,
+  WebsiteSectionItem,
+  WebsiteSiteMeta,
+  WebsiteThemeConfig,
+  WebsiteThemeStyle,
+} from '@/src/types/website';
 
-type StageTab = 'preview' | 'structure' | 'json';
+type LeftPanelTab = 'sections' | 'generate';
+type StageTab = 'preview' | 'json';
+type InspectorMode = 'section' | 'theme';
+
+const MAX_HISTORY = 40;
+const COALESCE_WINDOW_MS = 650;
 
 const STYLE_OPTIONS = [
   { value: '', label: 'Auto (match my brand)' },
@@ -55,6 +100,10 @@ const GENERATION_STEPS = [
   'Validating structured JSON…',
   'Saving immutable version…',
 ];
+
+function cloneSchema(schema: WebsiteSchema): WebsiteSchema {
+  return JSON.parse(JSON.stringify(schema)) as WebsiteSchema;
+}
 
 export function ProjectGeneratorWorkspace() {
   useThemeSync();
@@ -75,7 +124,21 @@ export function ProjectGeneratorWorkspace() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Prompt Studio state
+  // Editor draft & undo/redo history
+  const [draftSchema, setDraftSchema] = useState<WebsiteSchema | null>(null);
+  const [historyPast, setHistoryPast] = useState<WebsiteSchema[]>([]);
+  const [historyFuture, setHistoryFuture] = useState<WebsiteSchema[]>([]);
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
+  const [inspectorMode, setInspectorMode] = useState<InspectorMode>('section');
+  const [leftTab, setLeftTab] = useState<LeftPanelTab>('generate');
+  const [pendingVersionSwitchId, setPendingVersionSwitchId] = useState<string | null>(null);
+
+  // Save state
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+
+  // AI Prompt Studio state
   const [prompt, setPrompt] = useState(initialPromptParam.slice(0, 2000));
   const [preferredStyle, setPreferredStyle] = useState<WebsiteThemeStyle | ''>('');
   const [promptError, setPromptError] = useState<string | null>(null);
@@ -84,10 +147,100 @@ export function ProjectGeneratorWorkspace() {
   const [genError, setGenError] = useState<string | null>(null);
   const [genSummary, setGenSummary] = useState<string | null>(null);
 
-  // Preview Stage state
+  // Center Stage state
   const [stageTab, setStageTab] = useState<StageTab>('preview');
   const [viewport, setViewport] = useState<PreviewViewport>('desktop');
   const [copiedJson, setCopiedJson] = useState(false);
+
+  const draftRef = useRef<WebsiteSchema | null>(null);
+  const lastEditMetaRef = useRef<{ key: string | null; at: number }>({ key: null, at: 0 });
+  const promptInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    draftRef.current = draftSchema;
+  }, [draftSchema]);
+
+  const loadSchemaIntoEditor = useCallback((schema: WebsiteSchema | null, openSections = true) => {
+    const next = schema ? cloneSchema(schema) : null;
+    draftRef.current = next;
+    setDraftSchema(next);
+    setHistoryPast([]);
+    setHistoryFuture([]);
+    lastEditMetaRef.current = { key: null, at: 0 };
+    const preferredSection =
+      next?.sections.find((s) => s.type === 'hero')?.id ?? next?.sections[0]?.id ?? null;
+    setSelectedSectionId(preferredSection);
+    setInspectorMode('section');
+    setSaveError(null);
+    setSaveSuccess(null);
+    if (next && openSections) {
+      setLeftTab('sections');
+    } else if (!next) {
+      setLeftTab('generate');
+    }
+  }, []);
+
+  const commitDraftChange = useCallback(
+    (next: WebsiteSchema, coalesceKey?: string) => {
+      const current = draftRef.current;
+      if (!current || schemasEqual(current, next)) return;
+
+      const now = Date.now();
+      const shouldCoalesce =
+        Boolean(coalesceKey) &&
+        lastEditMetaRef.current.key === coalesceKey &&
+        now - lastEditMetaRef.current.at < COALESCE_WINDOW_MS;
+
+      if (!shouldCoalesce) {
+        const snapshot = cloneSchema(current);
+        setHistoryPast((prev) => [...prev.slice(-(MAX_HISTORY - 1)), snapshot]);
+      }
+
+      lastEditMetaRef.current = { key: coalesceKey ?? null, at: now };
+      setHistoryFuture([]);
+      draftRef.current = next;
+      setDraftSchema(next);
+      setSaveSuccess(null);
+      setSaveError(null);
+    },
+    []
+  );
+
+  const handleUndo = useCallback(() => {
+    if (historyPast.length === 0 || !draftRef.current) return;
+    const previous = historyPast[historyPast.length - 1];
+    const currentSnapshot = cloneSchema(draftRef.current);
+
+    setHistoryPast((prev) => prev.slice(0, -1));
+    setHistoryFuture((prev) => [currentSnapshot, ...prev.slice(0, MAX_HISTORY - 1)]);
+    lastEditMetaRef.current = { key: null, at: 0 };
+    draftRef.current = previous;
+    setDraftSchema(previous);
+    setSaveSuccess(null);
+    setSelectedSectionId((currentId) =>
+      currentId && previous.sections.some((s) => s.id === currentId)
+        ? currentId
+        : (previous.sections[0]?.id ?? null)
+    );
+  }, [historyPast]);
+
+  const handleRedo = useCallback(() => {
+    if (historyFuture.length === 0 || !draftRef.current) return;
+    const next = historyFuture[0];
+    const currentSnapshot = cloneSchema(draftRef.current);
+
+    setHistoryFuture((prev) => prev.slice(1));
+    setHistoryPast((prev) => [...prev.slice(-(MAX_HISTORY - 1)), currentSnapshot]);
+    lastEditMetaRef.current = { key: null, at: 0 };
+    draftRef.current = next;
+    setDraftSchema(next);
+    setSaveSuccess(null);
+    setSelectedSectionId((currentId) =>
+      currentId && next.sections.some((s) => s.id === currentId)
+        ? currentId
+        : (next.sections[0]?.id ?? null)
+    );
+  }, [historyFuture]);
 
   useEffect(() => {
     if (!generating) {
@@ -149,6 +302,7 @@ export function ProjectGeneratorWorkspace() {
         },
       ]);
       setSelectedVersionId(previewVersionId);
+      loadSchemaIntoEditor(SAMPLE_PREVIEW_WEBSITE, true);
       setPrompt((prev) => prev || STARTER_GENERATION_PROMPTS[0].prompt);
       setLoading(false);
       return;
@@ -171,10 +325,11 @@ export function ProjectGeneratorWorkspace() {
         setVersions(payload.versions);
         setGenerations(payload.generations);
         const preferred =
-          payload.versions.find((v) => v.id === payload.project.current_version_id)?.id ??
-          payload.versions[0]?.id ??
+          payload.versions.find((v) => v.id === payload.project.current_version_id) ??
+          payload.versions[0] ??
           null;
-        setSelectedVersionId(preferred);
+        setSelectedVersionId(preferred?.id ?? null);
+        loadSchemaIntoEditor(preferred?.website_schema ?? null, Boolean(preferred));
         if (!initialPromptParam && payload.project.description && payload.versions.length === 0) {
           setPrompt(payload.project.description.slice(0, 2000));
         }
@@ -191,19 +346,294 @@ export function ProjectGeneratorWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, validId, isPreview, isConfigured, session?.access_token, rawId, searchParams, initialPromptParam]);
+  }, [
+    authLoading,
+    validId,
+    isPreview,
+    isConfigured,
+    session?.access_token,
+    rawId,
+    searchParams,
+    initialPromptParam,
+    loadSchemaIntoEditor,
+  ]);
 
   const activeVersion = useMemo(
     () => versions.find((v) => v.id === selectedVersionId) ?? versions[0] ?? null,
     [versions, selectedVersionId]
   );
 
-  const activeSchema: WebsiteSchema | null = activeVersion?.website_schema ?? null;
+  const isDirty = useMemo(() => {
+    if (!draftSchema) return false;
+    if (!activeVersion) return true;
+    return !schemasEqual(draftSchema, activeVersion.website_schema);
+  }, [draftSchema, activeVersion]);
+
+  const selectedSection = useMemo(() => {
+    if (!draftSchema || !selectedSectionId) return null;
+    return draftSchema.sections.find((s) => s.id === selectedSectionId) ?? null;
+  }, [draftSchema, selectedSectionId]);
 
   const formattedJson = useMemo(
-    () => (activeSchema ? JSON.stringify(activeSchema, null, 2) : ''),
-    [activeSchema]
+    () => (draftSchema ? JSON.stringify(draftSchema, null, 2) : ''),
+    [draftSchema]
   );
+
+  const handleSaveVersion = useCallback(async () => {
+    if (!draftRef.current || !project || generating || saving) return;
+
+    setSaveError(null);
+    setSaveSuccess(null);
+
+    const parsed = websiteSchema.safeParse(draftRef.current);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const path = issue && issue.path.length > 0 ? issue.path.join('.') : 'schema';
+      setSaveError(`${path}: ${issue?.message ?? 'Fix invalid fields before saving.'}`);
+      return;
+    }
+
+    if (isPreview) {
+      setSaveError(
+        'Local preview mode allows full editing in-browser. Sign in with Supabase connected to save new versions.'
+      );
+      return;
+    }
+
+    if (!session?.access_token) {
+      setSaveError('Your session expired. Please sign in again to save.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const saved = await saveWebsiteVersionApi(session.access_token, project.id, parsed.data);
+      setVersions((prev) => [saved, ...prev]);
+      setProject((prev) =>
+        prev ? { ...prev, current_version_id: saved.id, updated_at: saved.created_at } : prev
+      );
+      setSelectedVersionId(saved.id);
+      draftRef.current = cloneSchema(saved.website_schema);
+      setDraftSchema(draftRef.current);
+      setSaveSuccess(`Saved as v${saved.version_number}`);
+      window.setTimeout(() => {
+        setSaveSuccess((prev) => (prev === `Saved as v${saved.version_number}` ? null : prev));
+      }, 3200);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Unable to save version right now.');
+    } finally {
+      setSaving(false);
+    }
+  }, [project, generating, saving, isPreview, session?.access_token]);
+
+  // Global editor keyboard shortcuts: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y, Ctrl/Cmd+S
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const mod = event.metaKey || event.ctrlKey;
+      if (!mod) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 's') {
+        if (draftRef.current && isDirty) {
+          event.preventDefault();
+          void handleSaveVersion();
+        }
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      const isEditable =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      if (isEditable) return;
+
+      if (key === 'z' && !event.shiftKey) {
+        if (historyPast.length > 0) {
+          event.preventDefault();
+          handleUndo();
+        }
+      } else if ((key === 'z' && event.shiftKey) || key === 'y') {
+        if (historyFuture.length > 0) {
+          event.preventDefault();
+          handleRedo();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo, handleSaveVersion, historyPast.length, historyFuture.length, isDirty]);
+
+  const handleSelectSection = useCallback((sectionId: string) => {
+    setSelectedSectionId(sectionId);
+    setInspectorMode('section');
+  }, []);
+
+  const handleStartBlankTemplate = useCallback(() => {
+    if (!project) return;
+    const blank = createBlankWebsiteSchema(project.name, project.description);
+    loadSchemaIntoEditor(blank, true);
+    setStageTab('preview');
+  }, [project, loadSchemaIntoEditor]);
+
+  const handleMoveSection = useCallback(
+    (sectionId: string, direction: 'up' | 'down') => {
+      const current = draftRef.current;
+      if (!current) return;
+      commitDraftChange(moveSection(current, sectionId, direction));
+    },
+    [commitDraftChange]
+  );
+
+  const handleDuplicateSection = useCallback(
+    (sectionId: string) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const { schema, newSectionId } = duplicateSection(current, sectionId);
+      if (!newSectionId) return;
+      commitDraftChange(schema);
+      setSelectedSectionId(newSectionId);
+      setInspectorMode('section');
+    },
+    [commitDraftChange]
+  );
+
+  const handleDeleteSection = useCallback(
+    (sectionId: string) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const { schema, nextSelectedId } = deleteSection(current, sectionId);
+      if (schema === current) return;
+      commitDraftChange(schema);
+      setSelectedSectionId(nextSelectedId);
+    },
+    [commitDraftChange]
+  );
+
+  const handleAddSection = useCallback(
+    (type: SectionType) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const { schema, newSectionId } = addSection(current, type, selectedSectionId);
+      if (!newSectionId) return;
+      commitDraftChange(schema);
+      setSelectedSectionId(newSectionId);
+      setInspectorMode('section');
+      setStageTab('preview');
+    },
+    [commitDraftChange, selectedSectionId]
+  );
+
+  const handleUpdateSection = useCallback(
+    (sectionId: string, updater: (section: WebsiteSection) => WebsiteSection) => {
+      const current = draftRef.current;
+      if (!current) return;
+      commitDraftChange(updateSection(current, sectionId, updater), `sec-${sectionId}`);
+    },
+    [commitDraftChange]
+  );
+
+  const handleUpdateContent = useCallback(
+    (sectionId: string, patch: Partial<WebsiteSectionContent>) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const keys = Object.keys(patch).sort().join(',');
+      commitDraftChange(
+        updateSectionContent(current, sectionId, patch),
+        `content-${sectionId}-${keys}`
+      );
+    },
+    [commitDraftChange]
+  );
+
+  const handleUpdateItem = useCallback(
+    (sectionId: string, itemIndex: number, patch: Partial<WebsiteSectionItem>) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const keys = Object.keys(patch).sort().join(',');
+      commitDraftChange(
+        updateSectionItem(current, sectionId, itemIndex, patch),
+        `item-${sectionId}-${itemIndex}-${keys}`
+      );
+    },
+    [commitDraftChange]
+  );
+
+  const handleAddItem = useCallback(
+    (sectionId: string) => {
+      const current = draftRef.current;
+      if (!current) return;
+      commitDraftChange(addSectionItem(current, sectionId));
+    },
+    [commitDraftChange]
+  );
+
+  const handleRemoveItem = useCallback(
+    (sectionId: string, itemIndex: number) => {
+      const current = draftRef.current;
+      if (!current) return;
+      commitDraftChange(removeSectionItem(current, sectionId, itemIndex));
+    },
+    [commitDraftChange]
+  );
+
+  const handleMoveItem = useCallback(
+    (sectionId: string, itemIndex: number, direction: 'up' | 'down') => {
+      const current = draftRef.current;
+      if (!current) return;
+      commitDraftChange(moveSectionItem(current, sectionId, itemIndex, direction));
+    },
+    [commitDraftChange]
+  );
+
+  const handleUpdateSite = useCallback(
+    (patch: Partial<WebsiteSiteMeta>) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const keys = Object.keys(patch).sort().join(',');
+      commitDraftChange(updateSiteMeta(current, patch), `site-${keys}`);
+    },
+    [commitDraftChange]
+  );
+
+  const handleUpdateTheme = useCallback(
+    (patch: Partial<WebsiteThemeConfig>) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const keys = Object.keys(patch).sort().join(',');
+      commitDraftChange(updateThemeConfig(current, patch), `theme-${keys}`);
+    },
+    [commitDraftChange]
+  );
+
+  const handleRequestVersionSwitch = useCallback(
+    (versionId: string) => {
+      if (versionId === selectedVersionId) return;
+      if (isDirty) {
+        setPendingVersionSwitchId(versionId);
+        return;
+      }
+      const target = versions.find((v) => v.id === versionId);
+      if (!target) return;
+      setSelectedVersionId(target.id);
+      loadSchemaIntoEditor(target.website_schema, true);
+      setStageTab('preview');
+    },
+    [selectedVersionId, isDirty, versions, loadSchemaIntoEditor]
+  );
+
+  const confirmPendingVersionSwitch = useCallback(() => {
+    if (!pendingVersionSwitchId) return;
+    const target = versions.find((v) => v.id === pendingVersionSwitchId);
+    setPendingVersionSwitchId(null);
+    if (!target) return;
+    setSelectedVersionId(target.id);
+    loadSchemaIntoEditor(target.website_schema, true);
+    setStageTab('preview');
+  }, [pendingVersionSwitchId, versions, loadSchemaIntoEditor]);
 
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
@@ -250,9 +680,16 @@ export function ProjectGeneratorWorkspace() {
         ...prev,
       ]);
       setProject((prev) =>
-        prev ? { ...prev, current_version_id: result.version.id, updated_at: result.version.created_at } : prev
+        prev
+          ? {
+              ...prev,
+              current_version_id: result.version.id,
+              updated_at: result.version.created_at,
+            }
+          : prev
       );
       setSelectedVersionId(result.version.id);
+      loadSchemaIntoEditor(result.version.website_schema, true);
       setGenSummary(result.summary);
       setStageTab('preview');
     } catch (err) {
@@ -277,21 +714,26 @@ export function ProjectGeneratorWorkspace() {
     return (
       <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
         <header className="w-full border-b-2 border-sf-border bg-sf-surface">
-          <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Dashboard
-            </Link>
+          <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard" aria-label="Blocksy Dashboard" className="shrink-0">
+                <BlocksyLogo size="sm" showWordmark={false} />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Dashboard
+              </Link>
+            </div>
             <ThemeToggle />
           </div>
         </header>
         <main className="flex flex-1 items-center justify-center p-6">
           <Card className="w-full max-w-md text-center" padding="lg">
             <Loader2 className="mx-auto h-6 w-6 animate-spin text-sf-ink" aria-hidden="true" />
-            <p className="mt-3 font-display text-lg font-bold text-sf-ink">Loading workspace…</p>
+            <p className="mt-3 font-display text-lg font-bold text-sf-ink">Loading editor…</p>
           </Card>
         </main>
       </div>
@@ -302,14 +744,19 @@ export function ProjectGeneratorWorkspace() {
     return (
       <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
         <header className="w-full border-b-2 border-sf-border bg-sf-surface">
-          <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Dashboard
-            </Link>
+          <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard" aria-label="Blocksy Dashboard" className="shrink-0">
+                <BlocksyLogo size="sm" showWordmark={false} />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Dashboard
+              </Link>
+            </div>
             <ThemeToggle />
           </div>
         </header>
@@ -331,25 +778,32 @@ export function ProjectGeneratorWorkspace() {
   }
 
   return (
-    <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
-      {/* Studio Top Bar */}
-      <header className="sticky top-0 z-30 w-full border-b-2 border-sf-border bg-sf-surface">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-sf-canvas text-sf-ink flex flex-col">
+      {/* Studio Editor Top Bar */}
+      <header className="sticky top-0 z-30 shrink-0 w-full border-b-2 border-sf-border bg-sf-surface">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink whitespace-nowrap shrink-0"
+              aria-label="Back to Blocksy Dashboard"
+              className="hidden sm:inline-flex shrink-0 items-center"
+            >
+              <BlocksyLogo size="sm" showWordmark={false} />
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden md:inline">Dashboard</span>
             </Link>
-            <span aria-hidden="true" className="text-sf-ink-muted">
+            <span aria-hidden="true" className="hidden md:inline text-sf-ink-muted">
               /
             </span>
             <h1 className="truncate font-display text-sm sm:text-base font-extrabold text-sf-ink">
               {project.name}
             </h1>
-            <Badge variant="neutral" className="hidden sm:inline-flex shrink-0">
+            <Badge variant="neutral" className="hidden xl:inline-flex shrink-0">
               {formatProjectStatusLabel(project.status)}
             </Badge>
             {activeVersion ? (
@@ -357,209 +811,371 @@ export function ProjectGeneratorWorkspace() {
                 v{activeVersion.version_number}
               </Badge>
             ) : null}
+            {isDirty ? (
+              <Badge variant="warning" className="hidden sm:inline-flex shrink-0">
+                Unsaved
+              </Badge>
+            ) : null}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            {activeSchema ? (
-              <span className="hidden md:inline text-xs font-mono text-sf-ink-muted tabular-nums">
-                {activeSchema.sections.length} sections
-              </span>
-            ) : null}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Undo / Redo */}
+            <div className="inline-flex items-center rounded-[4px] sf-border bg-sf-canvas p-0.5">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={historyPast.length === 0 || generating}
+                aria-label="Undo"
+                title="Undo (Ctrl+Z)"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Undo2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={historyFuture.length === 0 || generating}
+                aria-label="Redo"
+                title="Redo (Ctrl+Shift+Z)"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Redo2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => void handleSaveVersion()}
+              disabled={!draftSchema || !isDirty || saving || generating}
+              isLoading={saving}
+              loadingLabel="Saving…"
+              className="whitespace-nowrap"
+            >
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Save Version</span>
+              <span className="sm:hidden">Save</span>
+            </Button>
+
             <ThemeToggle />
           </div>
         </div>
       </header>
 
       {isPreview ? (
-        <div className="border-b-2 border-sf-border bg-sf-warning-surface px-4 py-2 text-center text-xs font-semibold text-sf-warning-ink sm:px-6">
-          Local preview mode — showing a sample rendered website. Sign in with Supabase connected to run live Gemini generation and save versions.
+        <div className="shrink-0 border-b-2 border-sf-border bg-sf-warning-surface px-4 py-1.5 text-center text-xs font-semibold text-sf-warning-ink sm:px-6">
+          Local preview mode — edit sections, copy, and theme freely in-browser. Sign in with Supabase connected to generate with Gemini and save new versions.
         </div>
       ) : null}
 
-      {/* Main Split Generator Workspace */}
-      <main className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 lg:grid-cols-[390px_1fr]">
-        {/* Left Column: AI Prompt Studio & History */}
-        <aside className="border-b-2 border-sf-border bg-sf-surface lg:border-b-0 lg:border-r-2 flex flex-col">
-          <form onSubmit={handleGenerate} noValidate className="p-5 space-y-4 border-b-2 border-sf-border">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                  <Sparkles className="h-4 w-4 text-sf-accent-ink" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="font-display text-base font-extrabold text-sf-ink leading-tight">
-                    AI Website Generator
-                  </h2>
-                  <p className="text-xs text-sf-ink-muted">Structured JSON via Gemini</p>
-                </div>
-              </div>
-            </div>
+      {saveError ? (
+        <div className="shrink-0 border-b-2 border-sf-border bg-sf-danger-surface px-4 py-2 text-xs font-semibold text-sf-danger-ink sm:px-6 flex items-center justify-between gap-4">
+          <span>{saveError}</span>
+          <button
+            type="button"
+            onClick={() => setSaveError(null)}
+            className="cursor-pointer font-bold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="website-prompt" className="text-sm font-bold text-sf-ink">
-                  Describe your website
-                </label>
-                <span className="font-mono text-[11px] tabular-nums text-sf-ink-muted">
-                  {prompt.trim().length}/2000
-                </span>
-              </div>
-              <Textarea
-                id="website-prompt"
-                rows={5}
-                maxLength={2000}
-                placeholder="Describe the business, target audience, sections you need, tone, and call to action…"
-                value={prompt}
-                onChange={(e) => {
-                  setPrompt(e.target.value);
-                  if (promptError) setPromptError(null);
-                }}
-                error={promptError ?? undefined}
-                disabled={generating}
-              />
-            </div>
+      {saveSuccess ? (
+        <div className="shrink-0 border-b-2 border-sf-border bg-sf-mint px-4 py-1.5 text-center text-xs font-bold text-[#171717] sm:px-6">
+          {saveSuccess}
+        </div>
+      ) : null}
 
-            <Select
-              id="preferred-style"
-              label="Visual direction"
-              options={STYLE_OPTIONS}
-              value={preferredStyle}
-              onChange={(e) => setPreferredStyle(e.target.value as WebsiteThemeStyle | '')}
-              disabled={generating}
-            />
-
-            {/* Quick Starter Prompts */}
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-sf-ink-muted">Starter briefs</p>
-              <div className="grid grid-cols-2 gap-2">
-                {STARTER_GENERATION_PROMPTS.map((starter) => (
-                  <button
-                    key={starter.label}
-                    type="button"
-                    disabled={generating}
-                    onClick={() => {
-                      setPrompt(starter.prompt);
-                      setPreferredStyle(starter.style);
-                      setPromptError(null);
-                    }}
-                    className="cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2.5 py-1.5 text-left text-xs font-bold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
-                  >
-                    {starter.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full"
-              isLoading={generating}
-              loadingLabel={GENERATION_STEPS[genStepIndex]}
+      {/* Three-Panel Visual Website Editor */}
+      <main className="grid w-full flex-1 min-h-0 grid-cols-1 lg:grid-cols-[290px_1fr_320px]">
+        {/* Left Panel: Sections Manager | AI Generate & History */}
+        <aside className="flex min-h-0 flex-col border-b-2 border-sf-border bg-sf-surface lg:border-b-0 lg:border-r-2">
+          <div className="shrink-0 border-b-2 border-sf-border p-3">
+            <div
+              role="tablist"
+              aria-label="Left panel mode"
+              className="grid grid-cols-2 gap-1.5 rounded-[4px] sf-border bg-sf-canvas p-1"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              {versions.length > 0 ? 'Generate New Version' : 'Generate Website'}
-            </Button>
-
-            {genError ? (
-              <Alert variant="danger" title="Generation failed">
-                {genError}
-              </Alert>
-            ) : null}
-
-            {genSummary ? (
-              <Alert variant="success" title="Website ready">
-                {genSummary}
-              </Alert>
-            ) : null}
-          </form>
-
-          {/* Saved Version History */}
-          <div className="flex-1 p-5 space-y-3 overflow-y-auto">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
-                <History className="h-3.5 w-3.5" aria-hidden="true" />
-                Versions
-              </h3>
-              <span className="font-mono text-xs tabular-nums text-sf-ink-muted">
-                {versions.length}
-              </span>
+              <button
+                role="tab"
+                type="button"
+                aria-selected={leftTab === 'sections'}
+                onClick={() => setLeftTab('sections')}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                  leftTab === 'sections'
+                    ? 'bg-sf-ink text-sf-canvas'
+                    : 'text-sf-ink-muted hover:text-sf-ink'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                Sections
+              </button>
+              <button
+                role="tab"
+                type="button"
+                aria-selected={leftTab === 'generate'}
+                onClick={() => setLeftTab('generate')}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                  leftTab === 'generate'
+                    ? 'bg-sf-ink text-sf-canvas'
+                    : 'text-sf-ink-muted hover:text-sf-ink'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Generate
+              </button>
             </div>
+          </div>
 
-            {versions.length === 0 ? (
-              <p className="text-xs leading-relaxed text-sf-ink-muted">
-                No versions generated yet. Each successful generation saves a new immutable snapshot here.
-              </p>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {leftTab === 'sections' ? (
+              draftSchema ? (
+                <SectionListPanel
+                  schema={draftSchema}
+                  selectedSectionId={selectedSectionId}
+                  inspectorMode={inspectorMode}
+                  onSelectSection={handleSelectSection}
+                  onOpenThemeInspector={() => setInspectorMode('theme')}
+                  onMoveSection={handleMoveSection}
+                  onDuplicateSection={handleDuplicateSection}
+                  onDeleteSection={handleDeleteSection}
+                  onAddSection={handleAddSection}
+                />
+              ) : (
+                <div className="p-5 text-center space-y-3">
+                  <p className="font-display text-sm font-bold text-sf-ink">No sections yet</p>
+                  <p className="text-xs leading-relaxed text-sf-ink-muted">
+                    Start from a clean blank template or switch to Generate to create a site with AI.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={handleStartBlankTemplate}
+                  >
+                    <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Start from Blank Template
+                  </Button>
+                </div>
+              )
             ) : (
-              <ul className="space-y-2">
-                {versions.map((version) => {
-                  const selected = version.id === activeVersion?.id;
-                  return (
-                    <li key={version.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedVersionId(version.id);
-                          setStageTab('preview');
-                        }}
-                        aria-pressed={selected}
-                        className={`flex w-full cursor-pointer items-start justify-between gap-3 rounded-[4px] border-2 px-3 py-2.5 text-left transition-colors ${
-                          selected
-                            ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                            : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <p className="font-display text-sm font-bold truncate">
-                            v{version.version_number} · {version.website_schema.site.name}
-                          </p>
-                          <p className="mt-0.5 text-[11px] opacity-80 truncate">
-                            {version.website_schema.theme.style} · {version.website_schema.sections.length} sections
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-mono text-[11px] tabular-nums opacity-75">
-                          {formatRelativeDate(version.created_at)}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            {generations.some((g) => g.status === 'failed') ? (
-              <div className="pt-3 border-t-2 border-sf-border/30 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-sf-ink-muted">
-                  Recent Failed Attempts
-                </p>
-                {generations
-                  .filter((g) => g.status === 'failed')
-                  .slice(0, 3)
-                  .map((failed) => (
-                    <div
-                      key={failed.id}
-                      className="rounded-[4px] border-2 border-sf-border bg-sf-danger-surface px-3 py-2 text-xs text-sf-danger-ink"
-                    >
-                      <p className="font-semibold line-clamp-1">{failed.prompt}</p>
-                      <p className="mt-0.5 opacity-85 line-clamp-2">
-                        {failed.error_message || 'Generation failed.'}
-                      </p>
+              <div className="flex flex-col">
+                <form
+                  onSubmit={handleGenerate}
+                  noValidate
+                  className="p-4 space-y-3.5 border-b-2 border-sf-border"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
+                      <Sparkles className="h-3.5 w-3.5 text-sf-accent-ink" aria-hidden="true" />
                     </div>
-                  ))}
+                    <div>
+                      <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
+                        AI Website Generator
+                      </h2>
+                      <p className="text-[11px] text-sf-ink-muted">Structured JSON via Gemini</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <label htmlFor="website-prompt" className="text-xs font-bold text-sf-ink">
+                        Describe your website
+                      </label>
+                      <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
+                        {prompt.trim().length}/2000
+                      </span>
+                    </div>
+                    <Textarea
+                      ref={promptInputRef}
+                      id="website-prompt"
+                      rows={4}
+                      maxLength={2000}
+                      placeholder="Describe the business, audience, sections you need, tone, and call to action…"
+                      value={prompt}
+                      onChange={(e) => {
+                        setPrompt(e.target.value);
+                        if (promptError) setPromptError(null);
+                      }}
+                      error={promptError ?? undefined}
+                      disabled={generating}
+                      className="text-xs"
+                    />
+                  </div>
+
+                  <Select
+                    id="preferred-style"
+                    label="Visual direction"
+                    options={STYLE_OPTIONS}
+                    value={preferredStyle}
+                    onChange={(e) => setPreferredStyle(e.target.value as WebsiteThemeStyle | '')}
+                    disabled={generating}
+                    className="h-9 text-xs"
+                  />
+
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold text-sf-ink-muted">Starter briefs</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {STARTER_GENERATION_PROMPTS.map((starter) => (
+                        <button
+                          key={starter.label}
+                          type="button"
+                          disabled={generating}
+                          onClick={() => {
+                            setPrompt(starter.prompt);
+                            setPreferredStyle(starter.style);
+                            setPromptError(null);
+                          }}
+                          className="cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2 py-1.5 text-left text-[11px] font-bold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
+                        >
+                          {starter.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    isLoading={generating}
+                    loadingLabel={GENERATION_STEPS[genStepIndex]}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {versions.length > 0 ? 'Generate New Version' : 'Generate Website'}
+                  </Button>
+
+                  {genError ? (
+                    <Alert variant="danger" title="Generation failed">
+                      {genError}
+                    </Alert>
+                  ) : null}
+
+                  {genSummary ? (
+                    <Alert variant="success" title="Website ready">
+                      {genSummary}
+                    </Alert>
+                  ) : null}
+                </form>
+
+                {/* Version History */}
+                <div className="p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+                      <History className="h-3.5 w-3.5" aria-hidden="true" />
+                      Versions
+                    </h3>
+                    <span className="font-mono text-xs tabular-nums text-sf-ink-muted">
+                      {versions.length}
+                    </span>
+                  </div>
+
+                  {pendingVersionSwitchId ? (
+                    <div className="rounded-[4px] border-2 border-sf-border bg-sf-warning-surface p-2.5 text-xs text-sf-warning-ink space-y-2">
+                      <p className="font-semibold">
+                        You have unsaved edits. Discard them and load the selected version?
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={confirmPendingVersionSwitch}
+                        >
+                          Discard &amp; Switch
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="surface"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() => setPendingVersionSwitchId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {versions.length === 0 ? (
+                    <p className="text-xs leading-relaxed text-sf-ink-muted">
+                      No saved versions yet. Generate with AI or save your edited template to create v1.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {versions.map((version) => {
+                        const selected = version.id === activeVersion?.id;
+                        return (
+                          <li key={version.id}>
+                            <button
+                              type="button"
+                              onClick={() => handleRequestVersionSwitch(version.id)}
+                              aria-pressed={selected}
+                              className={`flex w-full cursor-pointer items-start justify-between gap-2 rounded-[4px] border-2 px-2.5 py-2 text-left transition-colors ${
+                                selected
+                                  ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
+                                  : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <p className="font-display text-xs font-bold truncate">
+                                  v{version.version_number} · {version.website_schema.site.name}
+                                </p>
+                                <p className="mt-0.5 text-[11px] opacity-80 truncate">
+                                  {version.website_schema.theme.style} ·{' '}
+                                  {version.website_schema.sections.length} sections
+                                </p>
+                              </div>
+                              <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-75">
+                                {formatRelativeDate(version.created_at)}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  {generations.some((g) => g.status === 'failed') ? (
+                    <div className="pt-2.5 border-t-2 border-sf-border/30 space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-sf-ink-muted">
+                        Recent Failed Attempts
+                      </p>
+                      {generations
+                        .filter((g) => g.status === 'failed')
+                        .slice(0, 3)
+                        .map((failed) => (
+                          <div
+                            key={failed.id}
+                            className="rounded-[4px] border-2 border-sf-border bg-sf-danger-surface px-2.5 py-2 text-[11px] text-sf-danger-ink"
+                          >
+                            <p className="font-semibold line-clamp-1">{failed.prompt}</p>
+                            <p className="mt-0.5 opacity-85 line-clamp-2">
+                              {failed.error_message || 'Generation failed.'}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
+            )}
           </div>
         </aside>
 
-        {/* Right Column: Preview / Structure / JSON Stage */}
-        <section className="flex min-w-0 flex-col bg-sf-surface-muted">
-          {/* Stage Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-sf-border bg-sf-surface px-4 py-2.5 sm:px-6">
-            <div role="tablist" aria-label="Workspace view" className="inline-flex items-center gap-1.5">
+        {/* Center Panel: Interactive Website Canvas / JSON View */}
+        <section className="flex min-h-0 min-w-0 flex-col bg-sf-surface-muted border-b-2 border-sf-border lg:border-b-0">
+          {/* Canvas Toolbar */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-2 border-sf-border bg-sf-surface px-4 py-2">
+            <div role="tablist" aria-label="Canvas view" className="inline-flex items-center gap-1.5">
               {(
                 [
                   { id: 'preview', label: 'Preview', Icon: Eye },
-                  { id: 'structure', label: 'Structure', Icon: Layers },
                   { id: 'json', label: 'JSON', Icon: Code2 },
                 ] as const
               ).map(({ id, label, Icon }) => {
@@ -571,7 +1187,7 @@ export function ProjectGeneratorWorkspace() {
                     type="button"
                     aria-selected={active}
                     onClick={() => setStageTab(id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border-2 px-3 py-1.5 text-xs font-bold transition-colors ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border-2 px-2.5 py-1 text-xs font-bold transition-colors ${
                       active
                         ? 'border-sf-border bg-sf-ink text-sf-canvas'
                         : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
@@ -585,7 +1201,7 @@ export function ProjectGeneratorWorkspace() {
             </div>
 
             <div className="flex items-center gap-2">
-              {stageTab === 'preview' && activeSchema ? (
+              {stageTab === 'preview' && draftSchema ? (
                 <div
                   role="group"
                   aria-label="Preview viewport size"
@@ -619,8 +1235,8 @@ export function ProjectGeneratorWorkspace() {
                 </div>
               ) : null}
 
-              {stageTab === 'json' && activeSchema ? (
-                <Button variant="surface" size="sm" onClick={handleCopyJson}>
+              {stageTab === 'json' && draftSchema ? (
+                <Button variant="surface" size="sm" className="h-8 text-xs" onClick={handleCopyJson}>
                   {copiedJson ? (
                     <>
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -637,8 +1253,8 @@ export function ProjectGeneratorWorkspace() {
             </div>
           </div>
 
-          {/* Stage Content */}
-          <div className="flex-1 overflow-auto p-4 sm:p-6">
+          {/* Canvas Scrollable Area */}
+          <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
             {generating ? (
               <div className="flex h-full min-h-[420px] items-center justify-center">
                 <Card className="w-full max-w-md sf-border-thick sf-shadow-lg text-center" padding="lg">
@@ -649,28 +1265,44 @@ export function ProjectGeneratorWorkspace() {
                     {GENERATION_STEPS[genStepIndex]}
                   </h2>
                   <p className="mt-2 text-sm text-sf-ink-muted">
-                    Building your site layout, copy, and isolated visual theme. This usually takes a few seconds.
+                    Building your site layout, copy, and isolated visual theme. This may take a moment.
                   </p>
                 </Card>
               </div>
-            ) : !activeSchema ? (
+            ) : !draftSchema ? (
               <div className="flex h-full min-h-[420px] items-center justify-center">
                 <Card className="w-full max-w-lg sf-border-thick sf-shadow-lg text-center" padding="lg">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
                     <Sparkles className="h-6 w-6 text-sf-accent-ink" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 font-display text-2xl font-extrabold text-sf-ink">
-                    Ready to generate your website
+                    Start building your website
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-sf-ink-muted">
-                    Write a brief in the prompt panel or pick a starter template to generate a complete, validated multi-section website preview.
+                    Generate a complete multi-section site with Gemini or start from a clean blank template you can customize section by section.
                   </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      onClick={() => {
+                        setLeftTab('generate');
+                        window.setTimeout(() => promptInputRef.current?.focus(), 60);
+                      }}
+                    >
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      Generate with AI
+                    </Button>
+                    <Button type="button" variant="surface" onClick={handleStartBlankTemplate}>
+                      <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+                      Start from Blank Template
+                    </Button>
+                  </div>
                 </Card>
               </div>
             ) : stageTab === 'preview' ? (
               <div className="mx-auto">
                 <div className="rounded-[4px] sf-border sf-shadow-md overflow-hidden bg-white">
-                  {/* Minimal neutral browser chrome framing the isolated generated site */}
                   <div className="flex items-center justify-between gap-3 border-b-2 border-sf-border bg-sf-surface px-4 py-2 text-xs text-sf-ink-muted">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
                       <span className="h-2.5 w-2.5 rounded-full border border-sf-border bg-sf-secondary" />
@@ -678,84 +1310,29 @@ export function ProjectGeneratorWorkspace() {
                       <span className="h-2.5 w-2.5 rounded-full border border-sf-border bg-sf-mint" />
                     </div>
                     <span className="font-mono truncate">
-                      {activeSchema.site.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.blocksy.site
+                      {draftSchema.site.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.blocksy.site
                     </span>
-                    <span className="shrink-0 font-mono uppercase">{viewport}</span>
+                    <span className="shrink-0 font-mono text-[11px] uppercase">{viewport}</span>
                   </div>
                   <div className="overflow-x-auto bg-neutral-100">
-                    <WebsiteRenderer schema={activeSchema} viewport={viewport} />
+                    <WebsiteRenderer
+                      schema={draftSchema}
+                      viewport={viewport}
+                      selectedSectionId={inspectorMode === 'section' ? selectedSectionId : null}
+                      onSelectSection={handleSelectSection}
+                    />
                   </div>
                 </div>
-              </div>
-            ) : stageTab === 'structure' ? (
-              <div className="mx-auto max-w-3xl space-y-4">
-                <Card padding="md" className="sf-shadow-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-sf-ink-muted">
-                        Site Theme
-                      </p>
-                      <h2 className="mt-1 font-display text-2xl font-extrabold text-sf-ink">
-                        {activeSchema.site.name}
-                      </h2>
-                      <p className="mt-1 text-sm text-sf-ink-muted">
-                        {activeSchema.site.description}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {[
-                        { label: 'Primary', hex: activeSchema.theme.primaryColor },
-                        { label: 'Background', hex: activeSchema.theme.backgroundColor },
-                        { label: 'Text', hex: activeSchema.theme.textColor },
-                      ].map((swatch) => (
-                        <div key={swatch.label} className="text-center">
-                          <div
-                            style={{ backgroundColor: swatch.hex }}
-                            className="h-8 w-8 rounded-[4px] sf-border"
-                            title={`${swatch.label}: ${swatch.hex}`}
-                          />
-                          <span className="mt-1 block font-mono text-[10px] text-sf-ink-muted">
-                            {swatch.hex}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </Card>
-
-                <div className="space-y-2.5">
-                  {activeSchema.sections.map((section, idx) => (
-                    <Card key={section.id} padding="sm" className="flex items-center justify-between gap-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] sf-border bg-sf-surface-muted font-mono text-xs font-bold tabular-nums">
-                          {idx + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-display text-sm font-bold text-sf-ink truncate">
-                            {section.content.heading || formatSectionTypeLabel(section.type)}
-                          </p>
-                          <p className="font-mono text-[11px] text-sf-ink-muted truncate">
-                            {section.type} · #{section.id} · {section.layout}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="shrink-0 font-mono text-xs text-sf-ink-muted tabular-nums">
-                        {section.content.items?.length
-                          ? `${section.content.items.length} items`
-                          : section.content.button
-                            ? '1 CTA'
-                            : 'content'}
-                      </span>
-                    </Card>
-                  ))}
-                </div>
+                <p className="mt-2.5 text-center text-[11px] font-medium text-sf-ink-muted">
+                  Click any section on the canvas to inspect and edit it directly.
+                </p>
               </div>
             ) : (
               <div className="mx-auto max-w-4xl">
                 <Card padding="none" className="overflow-hidden sf-shadow-md">
                   <div className="flex items-center justify-between border-b-2 border-sf-border bg-sf-surface-muted px-4 py-2 text-xs font-mono font-bold text-sf-ink">
                     <span>website-schema.json</span>
-                    <span>v{activeSchema.schemaVersion}</span>
+                    <span>v{draftSchema.schemaVersion}</span>
                   </div>
                   <pre className="max-h-[70vh] overflow-auto bg-[#171717] p-5 font-mono text-xs leading-relaxed text-[#fdfbf6]">
                     <code>{formattedJson}</code>
@@ -765,6 +1342,35 @@ export function ProjectGeneratorWorkspace() {
             )}
           </div>
         </section>
+
+        {/* Right Panel: Properties & Theme Inspector */}
+        <aside className="flex min-h-0 flex-col bg-sf-surface lg:border-l-2 border-sf-border">
+          {draftSchema ? (
+            <PropertiesInspector
+              schema={draftSchema}
+              selectedSection={selectedSection}
+              mode={inspectorMode}
+              onModeChange={setInspectorMode}
+              onUpdateSection={handleUpdateSection}
+              onUpdateContent={handleUpdateContent}
+              onUpdateItem={handleUpdateItem}
+              onAddItem={handleAddItem}
+              onRemoveItem={handleRemoveItem}
+              onMoveItem={handleMoveItem}
+              onUpdateSite={handleUpdateSite}
+              onUpdateTheme={handleUpdateTheme}
+            />
+          ) : (
+            <div className="flex h-full min-h-[200px] items-center justify-center p-6 text-center">
+              <div className="space-y-2 max-w-[220px]">
+                <p className="font-display text-sm font-bold text-sf-ink">Inspector ready</p>
+                <p className="text-xs leading-relaxed text-sf-ink-muted">
+                  Generate a website or start from a blank template to edit sections, copy, buttons, and theme colors here.
+                </p>
+              </div>
+            </div>
+          )}
+        </aside>
       </main>
     </div>
   );
