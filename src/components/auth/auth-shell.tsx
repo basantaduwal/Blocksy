@@ -26,10 +26,10 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
           >
             Blocksy
           </Link>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-4 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted transition-colors hover:text-sf-ink hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to home

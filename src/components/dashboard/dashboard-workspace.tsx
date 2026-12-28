@@ -181,6 +181,9 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
         status: 'draft',
       });
       setProjects((prev) => [created, ...prev]);
+      if (initialPrompt && prefillDescription) {
+        router.push(`/projects/${created.id}?prompt=${encodeURIComponent(prefillDescription)}`);
+      }
       return;
     }
 

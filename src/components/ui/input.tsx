@@ -63,15 +63,44 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   error?: string;
   containerClassName?: string;
+  endAdornment?: React.ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { id, label, helperText, error, required, className, containerClassName, ...props },
+  {
+    id,
+    label,
+    helperText,
+    error,
+    required,
+    className,
+    containerClassName,
+    endAdornment,
+    ...props
+  },
   ref
 ) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const describedBy = error ? `${fieldId}-error` : helperText ? `${fieldId}-help` : undefined;
+
+  const inputElement = (
+    <input
+      ref={ref}
+      id={fieldId}
+      required={required}
+      aria-invalid={Boolean(error) || undefined}
+      aria-describedby={describedBy}
+      className={cn(
+        fieldBaseClasses,
+        'min-h-11',
+        Boolean(endAdornment) && 'pr-12',
+        error && 'border-sf-danger focus:shadow-[3px_3px_0_0_var(--sf-danger)]',
+        className
+      )}
+      {...props}
+    />
+  );
 
   return (
     <FieldWrapper
@@ -82,20 +111,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       required={required}
       className={containerClassName}
     >
-      <input
-        ref={ref}
-        id={fieldId}
-        required={required}
-        aria-invalid={Boolean(error) || undefined}
-        aria-describedby={describedBy}
-        className={cn(
-          fieldBaseClasses,
-          'min-h-11',
-          error && 'border-sf-danger focus:shadow-[3px_3px_0_0_var(--sf-danger)]',
-          className
-        )}
-        {...props}
-      />
+      {endAdornment ? (
+        <div className="relative flex items-center">
+          {inputElement}
+          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center">
+            {endAdornment}
+          </div>
+        </div>
+      ) : (
+        inputElement
+      )}
     </FieldWrapper>
   );
 });

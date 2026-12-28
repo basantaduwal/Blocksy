@@ -22,17 +22,17 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
     <Button
       type="button"
       variant="surface"
-      size="sm"
+      size="icon"
       onClick={toggleTheme}
       aria-label={label}
       title={label}
       aria-pressed={isDark}
-      className={cn('h-9 w-9 shrink-0 p-0', className)}
+      className={cn('h-9 w-9 shrink-0', className)}
     >
       {isDark ? (
-        <Sun className="h-4 w-4" aria-hidden="true" />
+        <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
       ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
+        <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
       )}
     </Button>
   );
