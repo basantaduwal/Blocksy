@@ -26,18 +26,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Blocksy — AI Website Generator',
+  title: 'Blocksy',
   description:
     'From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.',
   openGraph: {
-    title: 'Blocksy — AI Website Generator',
+    title: 'Blocksy',
     description:
       'From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blocksy — AI Website Generator',
+    title: 'Blocksy',
     description:
       'From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.',
   },
