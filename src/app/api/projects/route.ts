@@ -15,7 +15,11 @@ export async function GET(request: Request) {
     .order('updated_at', { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: 'Unable to load projects right now.' }, { status: 500 });
+    console.error('[GET /api/projects] Supabase error:', error);
+    return NextResponse.json(
+      { error: 'Unable to load projects right now.', details: process.env.NODE_ENV !== 'production' ? error.message : undefined },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ projects: data ?? [] });
@@ -55,7 +59,11 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
-    return NextResponse.json({ error: 'Unable to create project right now.' }, { status: 500 });
+    console.error('[POST /api/projects] Supabase error:', error);
+    return NextResponse.json(
+      { error: 'Unable to create project right now.', details: process.env.NODE_ENV !== 'production' ? error?.message : undefined },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ project: data }, { status: 201 });

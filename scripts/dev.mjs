@@ -31,7 +31,7 @@ for (let i = 0; i < args.length; i += 1) {
 const child = spawn(
   process.platform === 'win32' ? 'npx.cmd' : 'npx',
   ['next', 'dev', '--port', port, '--hostname', hostname],
-  { stdio: 'inherit', env: process.env }
+  { stdio: 'inherit', env: process.env, shell: process.platform === 'win32' }
 );
 
 const forwardSignal = (signal) => {
