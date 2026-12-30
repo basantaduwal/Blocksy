@@ -8,6 +8,7 @@ import {
   Check,
   Code2,
   Copy,
+  Download,
   Eye,
   FilePlus2,
   History,
@@ -15,11 +16,13 @@ import {
   Loader2,
   Monitor,
   Redo2,
+  RotateCcw,
   Save,
   Smartphone,
   Sparkles,
   Tablet,
   Undo2,
+  Wand2,
 } from 'lucide-react';
 import {
   Alert,
@@ -38,9 +41,15 @@ import {
   WebsiteRenderer,
   type PreviewViewport,
 } from '@/src/components/website-renderer/website-renderer';
+import { formatSectionTypeLabel } from '@/src/components/website-renderer/utils';
 import { useThemeSync } from '@/src/hooks/use-theme';
 import { SAMPLE_PREVIEW_WEBSITE } from '@/src/lib/ai/sample-schema';
-import { STARTER_GENERATION_PROMPTS, WEBSITE_STYLE_PRESETS } from '@/src/lib/ai/schema';
+import {
+  QUICK_SECTION_EDIT_SUGGESTIONS,
+  QUICK_SITE_EDIT_SUGGESTIONS,
+  STARTER_GENERATION_PROMPTS,
+  WEBSITE_STYLE_PRESETS,
+} from '@/src/lib/ai/schema';
 import {
   addSection,
   addSectionItem,
@@ -57,14 +66,19 @@ import {
   updateSiteMeta,
   updateThemeConfig,
 } from '@/src/lib/editor/schema-ops';
+import { buildWebsiteZipBlob } from '@/src/lib/export/zip-builder';
 import {
+  editWebsiteApi,
+  exportWebsiteZipApi,
   generateWebsiteApi,
   getProjectWorkspaceApi,
+  restoreWebsiteVersionApi,
   saveWebsiteVersionApi,
   type GenerationSummaryRow,
 } from '@/src/lib/projects/generator-api';
 import { formatRelativeDate } from '@/src/lib/utils/format';
 import { formatProjectStatusLabel, SAMPLE_PREVIEW_PROJECTS } from '@/src/lib/utils/projects';
+import { editWebsiteRequestSchema } from '@/src/lib/validations/generation';
 import { projectIdSchema } from '@/src/lib/validations/project';
 import { promptInputSchema, websiteSchema } from '@/src/lib/validations/website';
 import type { ProjectRow, WebsiteVersionRow } from '@/src/types/database';
@@ -101,6 +115,13 @@ const GENERATION_STEPS = [
   'Saving immutable version…',
 ];
 
+const EDIT_STEPS = [
+  'Sending targeted edit to Gemini…',
+  'Preserving untouched sections…',
+  'Validating updated schema…',
+  'Saving new version…',
+];
+
 function cloneSchema(schema: WebsiteSchema): WebsiteSchema {
   return JSON.parse(JSON.stringify(schema)) as WebsiteSchema;
 }
@@ -133,12 +154,14 @@ export function ProjectGeneratorWorkspace() {
   const [leftTab, setLeftTab] = useState<LeftPanelTab>('generate');
   const [pendingVersionSwitchId, setPendingVersionSwitchId] = useState<string | null>(null);
 
-  // Save state
+  // Save & export state
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
 
-  // AI Prompt Studio state
+  // AI Prompt Studio & Targeted Edit state
+  const [aiMode, setAiMode] = useState<'edit' | 'generate'>('generate');
   const [prompt, setPrompt] = useState(initialPromptParam.slice(0, 2000));
   const [preferredStyle, setPreferredStyle] = useState<WebsiteThemeStyle | ''>('');
   const [promptError, setPromptError] = useState<string | null>(null);
@@ -146,6 +169,19 @@ export function ProjectGeneratorWorkspace() {
   const [genStepIndex, setGenStepIndex] = useState(0);
   const [genError, setGenError] = useState<string | null>(null);
   const [genSummary, setGenSummary] = useState<string | null>(null);
+
+  const [editScope, setEditScope] = useState<'site' | 'section'>('site');
+  const [editInstruction, setEditInstruction] = useState('');
+  const [editInstructionError, setEditInstructionError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editStepIndex, setEditStepIndex] = useState(0);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSummary, setEditSummary] = useState<string | null>(null);
+
+  // Version restore state
+  const [restoringVersionId, setRestoringVersionId] = useState<string | null>(null);
+  const [pendingRestoreVersionId, setPendingRestoreVersionId] = useState<string | null>(null);
+  const [versionNotice, setVersionNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Center Stage state
   const [stageTab, setStageTab] = useState<StageTab>('preview');
@@ -155,6 +191,9 @@ export function ProjectGeneratorWorkspace() {
   const draftRef = useRef<WebsiteSchema | null>(null);
   const lastEditMetaRef = useRef<{ key: string | null; at: number }>({ key: null, at: 0 });
   const promptInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const editInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const aiBusy = generating || editing || Boolean(restoringVersionId);
 
   useEffect(() => {
     draftRef.current = draftSchema;
@@ -175,8 +214,12 @@ export function ProjectGeneratorWorkspace() {
     setSaveSuccess(null);
     if (next && openSections) {
       setLeftTab('sections');
+      setAiMode('edit');
     } else if (!next) {
       setLeftTab('generate');
+      setAiMode('generate');
+    } else {
+      setAiMode('edit');
     }
   }, []);
 
@@ -252,6 +295,17 @@ export function ProjectGeneratorWorkspace() {
     }, 2200);
     return () => window.clearInterval(timer);
   }, [generating]);
+
+  useEffect(() => {
+    if (!editing) {
+      setEditStepIndex(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setEditStepIndex((prev) => (prev < EDIT_STEPS.length - 1 ? prev + 1 : prev));
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [editing]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -472,6 +526,16 @@ export function ProjectGeneratorWorkspace() {
     setInspectorMode('section');
   }, []);
 
+  const handleRequestAiEdit = useCallback((sectionId: string) => {
+    setSelectedSectionId(sectionId);
+    setInspectorMode('section');
+    setLeftTab('generate');
+    setAiMode('edit');
+    setEditScope('section');
+    setEditError(null);
+    window.setTimeout(() => editInputRef.current?.focus(), 60);
+  }, []);
+
   const handleStartBlankTemplate = useCallback(() => {
     if (!project) return;
     const blank = createBlankWebsiteSchema(project.name, project.description);
@@ -635,6 +699,166 @@ export function ProjectGeneratorWorkspace() {
     setStageTab('preview');
   }, [pendingVersionSwitchId, versions, loadSchemaIntoEditor]);
 
+  const executeVersionRestore = useCallback(
+    async (versionId: string) => {
+      setVersionNotice(null);
+      setPendingRestoreVersionId(null);
+
+      if (isPreview) {
+        setVersionNotice({
+          type: 'error',
+          text: 'Restoring saved versions requires a signed-in Supabase session.',
+        });
+        return;
+      }
+
+      if (!session?.access_token || !project) {
+        setVersionNotice({
+          type: 'error',
+          text: 'Your session expired. Please sign in again.',
+        });
+        return;
+      }
+
+      setRestoringVersionId(versionId);
+      try {
+        const result = await restoreWebsiteVersionApi(
+          session.access_token,
+          project.id,
+          versionId
+        );
+        setVersions((prev) => [result.version, ...prev]);
+        setProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                current_version_id: result.version.id,
+                updated_at: result.version.created_at,
+              }
+            : prev
+        );
+        setSelectedVersionId(result.version.id);
+        loadSchemaIntoEditor(result.version.website_schema, false);
+        setLeftTab('generate');
+        setStageTab('preview');
+        setVersionNotice({
+          type: 'success',
+          text: `Restored v${result.restoredFromVersionNumber} as new snapshot v${result.version.version_number}.`,
+        });
+      } catch (err) {
+        setVersionNotice({
+          type: 'error',
+          text: err instanceof Error ? err.message : 'Unable to restore version right now.',
+        });
+      } finally {
+        setRestoringVersionId(null);
+      }
+    },
+    [isPreview, session?.access_token, project, loadSchemaIntoEditor]
+  );
+
+  const handleRequestVersionRestore = useCallback(
+    (versionId: string) => {
+      if (isDirty) {
+        setPendingVersionSwitchId(null);
+        setPendingRestoreVersionId(versionId);
+        return;
+      }
+      void executeVersionRestore(versionId);
+    },
+    [isDirty, executeVersionRestore]
+  );
+
+  const handleApplyAiEdit = async (event: FormEvent) => {
+    event.preventDefault();
+    setEditError(null);
+    setEditSummary(null);
+
+    const current = draftRef.current;
+    if (!current) {
+      setEditError('Generate a website or start from a blank template first.');
+      return;
+    }
+
+    const targetId =
+      editScope === 'section' && selectedSectionId && current.sections.some((s) => s.id === selectedSectionId)
+        ? selectedSectionId
+        : undefined;
+
+    const parsed = editWebsiteRequestSchema.safeParse({
+      instruction: editInstruction,
+      currentSchema: current,
+      targetSectionId: targetId,
+    });
+
+    if (!parsed.success) {
+      setEditInstructionError(parsed.error.issues[0]?.message ?? 'Describe what you want to change.');
+      return;
+    }
+    setEditInstructionError(null);
+
+    if (isPreview) {
+      setEditError(
+        'Live Gemini editing requires a signed-in Supabase session so edited versions can be saved privately.'
+      );
+      return;
+    }
+
+    if (!session?.access_token || !project) {
+      setEditError('Your session expired. Please sign in again.');
+      return;
+    }
+
+    const preEditSnapshot = cloneSchema(current);
+    setEditing(true);
+    try {
+      const result = await editWebsiteApi(session.access_token, project.id, parsed.data);
+
+      setVersions((prev) => [result.version, ...prev]);
+      setGenerations((prev) => [
+        {
+          id: result.generation.id,
+          project_id: result.generation.project_id,
+          user_id: result.generation.user_id,
+          prompt: result.generation.prompt,
+          status: result.generation.status,
+          error_message: result.generation.error_message,
+          created_at: result.generation.created_at,
+        },
+        ...prev,
+      ]);
+      setProject((prev) =>
+        prev
+          ? {
+              ...prev,
+              current_version_id: result.version.id,
+              updated_at: result.version.created_at,
+            }
+          : prev
+      );
+      setSelectedVersionId(result.version.id);
+
+      const nextSchema = cloneSchema(result.version.website_schema);
+      setHistoryPast((prev) => [...prev.slice(-(MAX_HISTORY - 1)), preEditSnapshot]);
+      setHistoryFuture([]);
+      lastEditMetaRef.current = { key: null, at: 0 };
+      draftRef.current = nextSchema;
+      setDraftSchema(nextSchema);
+      setSelectedSectionId((curr) =>
+        curr && nextSchema.sections.some((s) => s.id === curr)
+          ? curr
+          : (nextSchema.sections[0]?.id ?? null)
+      );
+      setEditInstruction('');
+      setEditSummary(result.summary);
+      setStageTab('preview');
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Unable to apply AI edit right now.');
+    } finally {
+      setEditing(false);
+    }
+  };
+
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
     setGenError(null);
@@ -707,6 +931,64 @@ export function ProjectGeneratorWorkspace() {
       window.setTimeout(() => setCopiedJson(false), 1800);
     } catch {
       // Clipboard API may be blocked inside restricted iframes.
+    }
+  };
+
+  const handleExportZip = async () => {
+    const current = draftRef.current;
+    if (!current || !project || exporting || aiBusy) return;
+
+    setSaveError(null);
+    setSaveSuccess(null);
+
+    const parsed = websiteSchema.safeParse(current);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const path = issue && issue.path.length > 0 ? issue.path.join('.') : 'schema';
+      setSaveError(`${path}: ${issue?.message ?? 'Fix invalid fields before exporting.'}`);
+      return;
+    }
+
+    setExporting(true);
+    try {
+      let blob: Blob;
+      let filename: string;
+
+      if (isPreview) {
+        const built = await buildWebsiteZipBlob(parsed.data);
+        blob = built.blob;
+        filename = built.filename;
+      } else {
+        if (!session?.access_token) {
+          setSaveError('Your session expired. Please sign in again to export.');
+          return;
+        }
+        const exported = await exportWebsiteZipApi(
+          session.access_token,
+          project.id,
+          parsed.data
+        );
+        blob = exported.blob;
+        filename = exported.filename;
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+
+      setSaveSuccess(`Exported ${filename}`);
+      window.setTimeout(() => {
+        setSaveSuccess((prev) => (prev === `Exported ${filename}` ? null : prev));
+      }, 3600);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Unable to export ZIP right now.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -824,7 +1106,7 @@ export function ProjectGeneratorWorkspace() {
               <button
                 type="button"
                 onClick={handleUndo}
-                disabled={historyPast.length === 0 || generating}
+                disabled={historyPast.length === 0 || aiBusy}
                 aria-label="Undo"
                 title="Undo (Ctrl+Z)"
                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
@@ -834,7 +1116,7 @@ export function ProjectGeneratorWorkspace() {
               <button
                 type="button"
                 onClick={handleRedo}
-                disabled={historyFuture.length === 0 || generating}
+                disabled={historyFuture.length === 0 || aiBusy}
                 aria-label="Redo"
                 title="Redo (Ctrl+Shift+Z)"
                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
@@ -845,10 +1127,24 @@ export function ProjectGeneratorWorkspace() {
 
             <Button
               type="button"
+              variant="surface"
+              size="sm"
+              onClick={() => void handleExportZip()}
+              disabled={!draftSchema || exporting || aiBusy}
+              isLoading={exporting}
+              loadingLabel="Zipping…"
+              className="whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Export ZIP</span>
+            </Button>
+
+            <Button
+              type="button"
               variant="primary"
               size="sm"
               onClick={() => void handleSaveVersion()}
-              disabled={!draftSchema || !isDirty || saving || generating}
+              disabled={!draftSchema || !isDirty || saving || aiBusy}
               isLoading={saving}
               loadingLabel="Saving…"
               className="whitespace-nowrap"
@@ -924,7 +1220,7 @@ export function ProjectGeneratorWorkspace() {
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Generate
+                AI Studio
               </button>
             </div>
           </div>
@@ -947,7 +1243,7 @@ export function ProjectGeneratorWorkspace() {
                 <div className="p-5 text-center space-y-3">
                   <p className="font-display text-sm font-bold text-sf-ink">No sections yet</p>
                   <p className="text-xs leading-relaxed text-sf-ink-muted">
-                    Start from a clean blank template or switch to Generate to create a site with AI.
+                    Start from a clean blank template or switch to AI Studio to create a site with AI.
                   </p>
                   <Button
                     type="button"
@@ -963,106 +1259,279 @@ export function ProjectGeneratorWorkspace() {
               )
             ) : (
               <div className="flex flex-col">
-                <form
-                  onSubmit={handleGenerate}
-                  noValidate
-                  className="p-4 space-y-3.5 border-b-2 border-sf-border"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                      <Sparkles className="h-3.5 w-3.5 text-sf-accent-ink" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
-                        AI Website Generator
-                      </h2>
-                      <p className="text-[11px] text-sf-ink-muted">Structured JSON via Gemini</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <label htmlFor="website-prompt" className="text-xs font-bold text-sf-ink">
-                        Describe your website
-                      </label>
-                      <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
-                        {prompt.trim().length}/2000
-                      </span>
-                    </div>
-                    <Textarea
-                      ref={promptInputRef}
-                      id="website-prompt"
-                      rows={4}
-                      maxLength={2000}
-                      placeholder="Describe the business, audience, sections you need, tone, and call to action…"
-                      value={prompt}
-                      onChange={(e) => {
-                        setPrompt(e.target.value);
-                        if (promptError) setPromptError(null);
-                      }}
-                      error={promptError ?? undefined}
-                      disabled={generating}
-                      className="text-xs"
-                    />
-                  </div>
-
-                  <Select
-                    id="preferred-style"
-                    label="Visual direction"
-                    options={STYLE_OPTIONS}
-                    value={preferredStyle}
-                    onChange={(e) => setPreferredStyle(e.target.value as WebsiteThemeStyle | '')}
-                    disabled={generating}
-                    className="h-9 text-xs"
-                  />
-
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-sf-ink-muted">Starter briefs</p>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {STARTER_GENERATION_PROMPTS.map((starter) => (
-                        <button
-                          key={starter.label}
-                          type="button"
-                          disabled={generating}
-                          onClick={() => {
-                            setPrompt(starter.prompt);
-                            setPreferredStyle(starter.style);
-                            setPromptError(null);
-                          }}
-                          className="cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2 py-1.5 text-left text-[11px] font-bold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
-                        >
-                          {starter.label}
-                        </button>
-                      ))}
+                {/* Targeted Edit vs New Site Mode Switcher */}
+                {draftSchema ? (
+                  <div className="border-b-2 border-sf-border bg-sf-canvas/60 px-4 pt-3 pb-2.5">
+                    <div
+                      role="group"
+                      aria-label="AI Studio mode"
+                      className="grid grid-cols-2 gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={aiMode === 'edit'}
+                        onClick={() => setAiMode('edit')}
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border-2 px-2 py-1 text-[11px] font-bold transition-colors ${
+                          aiMode === 'edit'
+                            ? 'border-sf-border bg-sf-accent text-sf-accent-ink'
+                            : 'border-sf-border bg-sf-surface text-sf-ink-muted hover:text-sf-ink'
+                        }`}
+                      >
+                        <Wand2 className="h-3 w-3" aria-hidden="true" />
+                        Edit Site
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={aiMode === 'generate'}
+                        onClick={() => setAiMode('generate')}
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border-2 px-2 py-1 text-[11px] font-bold transition-colors ${
+                          aiMode === 'generate'
+                            ? 'border-sf-border bg-sf-accent text-sf-accent-ink'
+                            : 'border-sf-border bg-sf-surface text-sf-ink-muted hover:text-sf-ink'
+                        }`}
+                      >
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        New Site
+                      </button>
                     </div>
                   </div>
+                ) : null}
 
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="sm"
-                    className="w-full"
-                    isLoading={generating}
-                    loadingLabel={GENERATION_STEPS[genStepIndex]}
+                {draftSchema && aiMode === 'edit' ? (
+                  <form
+                    onSubmit={handleApplyAiEdit}
+                    noValidate
+                    className="p-4 space-y-3.5 border-b-2 border-sf-border"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    {versions.length > 0 ? 'Generate New Version' : 'Generate Website'}
-                  </Button>
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-lavender">
+                        <Wand2 className="h-3.5 w-3.5 text-[#171717]" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
+                          Targeted AI Edit
+                        </h2>
+                        <p className="text-[11px] text-sf-ink-muted">
+                          Keeps untouched sections intact
+                        </p>
+                      </div>
+                    </div>
 
-                  {genError ? (
-                    <Alert variant="danger" title="Generation failed">
-                      {genError}
-                    </Alert>
-                  ) : null}
+                    {/* Edit Scope Picker */}
+                    <div className="space-y-1.5">
+                      <span className="text-xs font-bold text-sf-ink">Apply changes to</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          aria-pressed={editScope === 'site'}
+                          onClick={() => setEditScope('site')}
+                          className={`cursor-pointer rounded-[4px] border-2 px-2 py-1.5 text-[11px] font-bold transition-colors truncate ${
+                            editScope === 'site'
+                              ? 'border-sf-border bg-sf-ink text-sf-canvas'
+                              : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                          }`}
+                        >
+                          Whole site
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!selectedSection}
+                          aria-pressed={editScope === 'section'}
+                          onClick={() => setEditScope('section')}
+                          className={`cursor-pointer rounded-[4px] border-2 px-2 py-1.5 text-[11px] font-bold transition-colors truncate disabled:cursor-not-allowed disabled:opacity-40 ${
+                            editScope === 'section'
+                              ? 'border-sf-border bg-sf-ink text-sf-canvas'
+                              : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                          }`}
+                        >
+                          {selectedSection
+                            ? formatSectionTypeLabel(selectedSection.type)
+                            : 'Select section'}
+                        </button>
+                      </div>
+                    </div>
 
-                  {genSummary ? (
-                    <Alert variant="success" title="Website ready">
-                      {genSummary}
-                    </Alert>
-                  ) : null}
-                </form>
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <label htmlFor="ai-edit-instruction" className="text-xs font-bold text-sf-ink">
+                          What should change?
+                        </label>
+                        <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
+                          {editInstruction.trim().length}/1500
+                        </span>
+                      </div>
+                      <Textarea
+                        ref={editInputRef}
+                        id="ai-edit-instruction"
+                        rows={4}
+                        maxLength={1500}
+                        placeholder={
+                          editScope === 'section' && selectedSection
+                            ? `e.g., Rewrite the ${formatSectionTypeLabel(selectedSection.type).toLowerCase()} headline to feel more direct and add a stronger call to action…`
+                            : 'e.g., Add a 4-question FAQ section above the footer, or shift the color palette to warm charcoal and sand…'
+                        }
+                        value={editInstruction}
+                        onChange={(e) => {
+                          setEditInstruction(e.target.value);
+                          if (editInstructionError) setEditInstructionError(null);
+                        }}
+                        error={editInstructionError ?? undefined}
+                        disabled={aiBusy}
+                        className="text-xs"
+                      />
+                    </div>
 
-                {/* Version History */}
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-sf-ink-muted">Quick ideas</p>
+                      <div className="space-y-1.5">
+                        {(editScope === 'section' && selectedSection
+                          ? QUICK_SECTION_EDIT_SUGGESTIONS
+                          : QUICK_SITE_EDIT_SUGGESTIONS
+                        ).map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            disabled={aiBusy}
+                            onClick={() => {
+                              setEditInstruction(suggestion);
+                              setEditInstructionError(null);
+                            }}
+                            className="block w-full cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2.5 py-1.5 text-left text-[11px] font-semibold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 leading-snug"
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      className="w-full"
+                      isLoading={editing}
+                      loadingLabel={EDIT_STEPS[editStepIndex]}
+                      disabled={generating || Boolean(restoringVersionId)}
+                    >
+                      <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Apply AI Edit
+                    </Button>
+
+                    {editError ? (
+                      <Alert variant="danger" title="Edit failed">
+                        {editError}
+                      </Alert>
+                    ) : null}
+
+                    {editSummary ? (
+                      <Alert variant="success" title="Edit saved">
+                        {editSummary}
+                      </Alert>
+                    ) : null}
+                  </form>
+                ) : (
+                  <form
+                    onSubmit={handleGenerate}
+                    noValidate
+                    className="p-4 space-y-3.5 border-b-2 border-sf-border"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
+                        <Sparkles className="h-3.5 w-3.5 text-sf-accent-ink" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
+                          AI Website Generator
+                        </h2>
+                        <p className="text-[11px] text-sf-ink-muted">Structured JSON via Gemini</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <label htmlFor="website-prompt" className="text-xs font-bold text-sf-ink">
+                          Describe your website
+                        </label>
+                        <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
+                          {prompt.trim().length}/2000
+                        </span>
+                      </div>
+                      <Textarea
+                        ref={promptInputRef}
+                        id="website-prompt"
+                        rows={4}
+                        maxLength={2000}
+                        placeholder="Describe the business, audience, sections you need, tone, and call to action…"
+                        value={prompt}
+                        onChange={(e) => {
+                          setPrompt(e.target.value);
+                          if (promptError) setPromptError(null);
+                        }}
+                        error={promptError ?? undefined}
+                        disabled={aiBusy}
+                        className="text-xs"
+                      />
+                    </div>
+
+                    <Select
+                      id="preferred-style"
+                      label="Visual direction"
+                      options={STYLE_OPTIONS}
+                      value={preferredStyle}
+                      onChange={(e) => setPreferredStyle(e.target.value as WebsiteThemeStyle | '')}
+                      disabled={aiBusy}
+                      className="h-9 text-xs"
+                    />
+
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-sf-ink-muted">Starter briefs</p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {STARTER_GENERATION_PROMPTS.map((starter) => (
+                          <button
+                            key={starter.label}
+                            type="button"
+                            disabled={aiBusy}
+                            onClick={() => {
+                              setPrompt(starter.prompt);
+                              setPreferredStyle(starter.style);
+                              setPromptError(null);
+                            }}
+                            className="cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2 py-1.5 text-left text-[11px] font-bold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
+                          >
+                            {starter.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      className="w-full"
+                      isLoading={generating}
+                      loadingLabel={GENERATION_STEPS[genStepIndex]}
+                      disabled={editing || Boolean(restoringVersionId)}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      {versions.length > 0 ? 'Generate New Version' : 'Generate Website'}
+                    </Button>
+
+                    {genError ? (
+                      <Alert variant="danger" title="Generation failed">
+                        {genError}
+                      </Alert>
+                    ) : null}
+
+                    {genSummary ? (
+                      <Alert variant="success" title="Website ready">
+                        {genSummary}
+                      </Alert>
+                    ) : null}
+                  </form>
+                )}
+
+                {/* Version History & Immutable Restore */}
                 <div className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
@@ -1073,6 +1542,15 @@ export function ProjectGeneratorWorkspace() {
                       {versions.length}
                     </span>
                   </div>
+
+                  {versionNotice ? (
+                    <Alert
+                      variant={versionNotice.type === 'success' ? 'success' : 'danger'}
+                      title={versionNotice.type === 'success' ? 'Version restored' : 'Restore failed'}
+                    >
+                      {versionNotice.text}
+                    </Alert>
+                  ) : null}
 
                   {pendingVersionSwitchId ? (
                     <div className="rounded-[4px] border-2 border-sf-border bg-sf-warning-surface p-2.5 text-xs text-sf-warning-ink space-y-2">
@@ -1102,25 +1580,61 @@ export function ProjectGeneratorWorkspace() {
                     </div>
                   ) : null}
 
+                  {pendingRestoreVersionId ? (
+                    <div className="rounded-[4px] border-2 border-sf-border bg-sf-warning-surface p-2.5 text-xs text-sf-warning-ink space-y-2">
+                      <p className="font-semibold">
+                        Discard unsaved edits and restore this version as a new snapshot?
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() => void executeVersionRestore(pendingRestoreVersionId)}
+                        >
+                          Restore snapshot
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="surface"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() => setPendingRestoreVersionId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+
                   {versions.length === 0 ? (
                     <p className="text-xs leading-relaxed text-sf-ink-muted">
                       No saved versions yet. Generate with AI or save your edited template to create v1.
                     </p>
                   ) : (
                     <ul className="space-y-2">
-                      {versions.map((version) => {
+                      {versions.map((version, idx) => {
                         const selected = version.id === activeVersion?.id;
+                        const isCurrent =
+                          project.current_version_id === version.id ||
+                          (!project.current_version_id && idx === 0);
+                        const isRestoring = restoringVersionId === version.id;
+
                         return (
-                          <li key={version.id}>
+                          <li
+                            key={version.id}
+                            className={`rounded-[4px] border-2 transition-colors ${
+                              selected
+                                ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
+                                : 'border-sf-border bg-sf-canvas text-sf-ink'
+                            }`}
+                          >
                             <button
                               type="button"
                               onClick={() => handleRequestVersionSwitch(version.id)}
                               aria-pressed={selected}
-                              className={`flex w-full cursor-pointer items-start justify-between gap-2 rounded-[4px] border-2 px-2.5 py-2 text-left transition-colors ${
-                                selected
-                                  ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                                  : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
-                              }`}
+                              className="flex w-full cursor-pointer items-start justify-between gap-2 px-2.5 pt-2 pb-1.5 text-left"
                             >
                               <div className="min-w-0">
                                 <p className="font-display text-xs font-bold truncate">
@@ -1135,6 +1649,27 @@ export function ProjectGeneratorWorkspace() {
                                 {formatRelativeDate(version.created_at)}
                               </span>
                             </button>
+
+                            <div className="flex items-center justify-between gap-2 border-t border-current/15 px-2.5 py-1">
+                              <span className="font-mono text-[10px] font-bold uppercase opacity-75">
+                                {isCurrent ? 'Current' : 'Snapshot'}
+                              </span>
+                              {!isCurrent ? (
+                                <button
+                                  type="button"
+                                  disabled={aiBusy}
+                                  onClick={() => handleRequestVersionRestore(version.id)}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  {isRestoring ? (
+                                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                                  ) : (
+                                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                                  )}
+                                  Restore
+                                </button>
+                              ) : null}
+                            </div>
                           </li>
                         );
                       })}
@@ -1236,36 +1771,52 @@ export function ProjectGeneratorWorkspace() {
               ) : null}
 
               {stageTab === 'json' && draftSchema ? (
-                <Button variant="surface" size="sm" className="h-8 text-xs" onClick={handleCopyJson}>
-                  {copiedJson ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      Copy JSON
-                    </>
-                  )}
-                </Button>
+                <div className="inline-flex items-center gap-2">
+                  <Button
+                    variant="surface"
+                    size="sm"
+                    className="h-8 text-xs"
+                    disabled={exporting || aiBusy}
+                    isLoading={exporting}
+                    loadingLabel="Zipping…"
+                    onClick={() => void handleExportZip()}
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    Export ZIP
+                  </Button>
+                  <Button variant="surface" size="sm" className="h-8 text-xs" onClick={handleCopyJson}>
+                    {copiedJson ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copy JSON
+                      </>
+                    )}
+                  </Button>
+                </div>
               ) : null}
             </div>
           </div>
 
           {/* Canvas Scrollable Area */}
           <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
-            {generating ? (
+            {generating || editing ? (
               <div className="flex h-full min-h-[420px] items-center justify-center">
                 <Card className="w-full max-w-md sf-border-thick sf-shadow-lg text-center" padding="lg">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
                     <Loader2 className="h-6 w-6 animate-spin text-sf-accent-ink" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 font-display text-xl font-extrabold text-sf-ink">
-                    {GENERATION_STEPS[genStepIndex]}
+                    {editing ? EDIT_STEPS[editStepIndex] : GENERATION_STEPS[genStepIndex]}
                   </h2>
                   <p className="mt-2 text-sm text-sf-ink-muted">
-                    Building your site layout, copy, and isolated visual theme. This may take a moment.
+                    {editing
+                      ? 'Applying your instruction while keeping unrelated sections and styling intact.'
+                      : 'Building your site layout, copy, and isolated visual theme. This may take a moment.'}
                   </p>
                 </Card>
               </div>
@@ -1287,6 +1838,7 @@ export function ProjectGeneratorWorkspace() {
                       variant="primary"
                       onClick={() => {
                         setLeftTab('generate');
+                        setAiMode('generate');
                         window.setTimeout(() => promptInputRef.current?.focus(), 60);
                       }}
                     >
@@ -1359,6 +1911,7 @@ export function ProjectGeneratorWorkspace() {
               onMoveItem={handleMoveItem}
               onUpdateSite={handleUpdateSite}
               onUpdateTheme={handleUpdateTheme}
+              onRequestAiEdit={handleRequestAiEdit}
             />
           ) : (
             <div className="flex h-full min-h-[200px] items-center justify-center p-6 text-center">

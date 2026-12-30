@@ -6,6 +6,7 @@ import {
   buildWebsiteGenerationUserPrompt,
   buildWebsiteRepairPrompt,
   extractJsonPayload,
+  summarizeWebsiteDiff,
   summarizeWebsiteResult,
   WEBSITE_RESPONSE_JSON_SCHEMA,
 } from '../schema';
@@ -212,6 +213,10 @@ export class GeminiWebsiteProvider implements WebsiteAIProvider {
       JSON.stringify(input.currentSchema),
     ].join('\n');
 
-    return generateAndValidate(systemPrompt, userPrompt, input.instruction);
+    const result = await generateAndValidate(systemPrompt, userPrompt, input.instruction);
+    return {
+      ...result,
+      summary: summarizeWebsiteDiff(input.currentSchema, result.schema),
+    };
   }
 }

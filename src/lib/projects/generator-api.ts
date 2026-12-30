@@ -82,3 +82,76 @@ export async function saveWebsiteVersionApi(
   const data = (await res.json()) as { version: WebsiteVersionRow };
   return data.version;
 }
+
+export async function editWebsiteApi(
+  accessToken: string,
+  projectId: string,
+  payload: {
+    instruction: string;
+    currentSchema: WebsiteSchema;
+    targetSectionId?: string;
+  }
+): Promise<GenerateWebsiteResponse> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/edit`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, 'Unable to apply AI edit right now.'));
+  }
+  return (await res.json()) as GenerateWebsiteResponse;
+}
+
+export interface RestoreVersionResponse {
+  version: WebsiteVersionRow;
+  restoredFromVersionNumber: number;
+}
+
+export async function restoreWebsiteVersionApi(
+  accessToken: string,
+  projectId: string,
+  versionId: string
+): Promise<RestoreVersionResponse> {
+  const res = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}/versions/${encodeURIComponent(versionId)}/restore`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, 'Unable to restore version right now.'));
+  }
+  return (await res.json()) as RestoreVersionResponse;
+}
+
+export async function exportWebsiteZipApi(
+  accessToken: string,
+  projectId: string,
+  schema?: WebsiteSchema
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/export`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: schema ? JSON.stringify({ schema }) : undefined,
+  });
+
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, 'Unable to export ZIP right now.'));
+  }
+
+  const disposition = res.headers.get('content-disposition') ?? '';
+  const match = /filename="([^"]+\.zip)"/i.exec(disposition);
+  const filename = match?.[1]?.replace(/[^a-zA-Z0-9._-]/g, '') || 'blocksy-website-site.zip';
+  const blob = await res.blob();
+  return { blob, filename };
+}
+
+

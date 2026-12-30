@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { Badge, Button, Input, Select, Textarea } from '@/src/components/ui';
@@ -41,6 +42,7 @@ export interface PropertiesInspectorProps {
   onMoveItem: (sectionId: string, itemIndex: number, direction: 'up' | 'down') => void;
   onUpdateSite: (patch: Partial<WebsiteSiteMeta>) => void;
   onUpdateTheme: (patch: Partial<WebsiteThemeConfig>) => void;
+  onRequestAiEdit?: (sectionId: string) => void;
 }
 
 const STYLE_SELECT_OPTIONS = WEBSITE_STYLE_PRESETS.map((preset) => ({
@@ -207,6 +209,7 @@ export function PropertiesInspector({
   onMoveItem,
   onUpdateSite,
   onUpdateTheme,
+  onRequestAiEdit,
 }: PropertiesInspectorProps) {
   const items = selectedSection?.content.items ?? [];
 
@@ -391,6 +394,19 @@ export function PropertiesInspector({
                   #{selectedSection.id}
                 </span>
               </div>
+
+              {onRequestAiEdit ? (
+                <Button
+                  type="button"
+                  variant="surface"
+                  size="sm"
+                  className="w-full justify-center text-xs"
+                  onClick={() => onRequestAiEdit(selectedSection.id)}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit this section with AI
+                </Button>
+              ) : null}
 
               {/* Alignment */}
               <div className="space-y-1">

@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildWebsiteEditSystemPrompt,
   buildWebsiteGenerationSystemPrompt,
   buildWebsiteGenerationUserPrompt,
   buildWebsiteRepairPrompt,
   extractJsonPayload,
   getStylePreset,
+  summarizeWebsiteDiff,
   summarizeWebsiteResult,
   WEBSITE_RESPONSE_JSON_SCHEMA,
 } from './schema';
@@ -65,3 +67,45 @@ test('summarizeWebsiteResult formats human-readable confirmation', () => {
     'Generated Northwind (editorial) with 8 sections.'
   );
 });
+
+test('buildWebsiteEditSystemPrompt includes preservation rule and allowed enums', () => {
+  const sys = buildWebsiteEditSystemPrompt();
+  assert.match(sys, /Preserve every section/i);
+  assert.match(sys, /"minimal"/);
+  assert.match(sys, /"pricing"/);
+});
+
+test('summarizeWebsiteDiff accurately describes theme, section updates, additions, and no-ops', () => {
+  assert.equal(
+    summarizeWebsiteDiff(SAMPLE_PREVIEW_WEBSITE, SAMPLE_PREVIEW_WEBSITE),
+    'Applied targeted review (no visible schema differences).'
+  );
+
+  const edited = {
+    ...SAMPLE_PREVIEW_WEBSITE,
+    theme: { ...SAMPLE_PREVIEW_WEBSITE.theme, primaryColor: '#0F766E' },
+    sections: SAMPLE_PREVIEW_WEBSITE.sections.map((section, idx) =>
+      idx === 1
+        ? { ...section, content: { ...section.content, heading: 'New Hero Title' } }
+        : section
+    ),
+  };
+  const summary = summarizeWebsiteDiff(SAMPLE_PREVIEW_WEBSITE, edited);
+  assert.match(summary, /theme/i);
+  assert.match(summary, /updated hero section/i);
+
+  const added = {
+    ...SAMPLE_PREVIEW_WEBSITE,
+    sections: [
+      ...SAMPLE_PREVIEW_WEBSITE.sections,
+      {
+        id: 'faq-added',
+        type: 'faq' as const,
+        layout: 'list',
+        content: { heading: 'FAQ' },
+      },
+    ],
+  };
+  assert.match(summarizeWebsiteDiff(SAMPLE_PREVIEW_WEBSITE, added), /added faq/i);
+});
+

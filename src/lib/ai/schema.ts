@@ -1,4 +1,4 @@
-import type { WebsiteThemeStyle } from '@/src/types/website';
+import type { WebsiteSchema, WebsiteThemeStyle } from '@/src/types/website';
 
 /**
  * Pure JSON Schema and prompt builders for Blocksy's structured website generator.
@@ -225,10 +225,84 @@ export function buildWebsiteRepairPrompt(
 export function buildWebsiteEditSystemPrompt(): string {
   return [
     'You are Blocksy, an expert web designer performing a targeted edit on an existing website JSON specification.',
-    'Preserve every section, theme setting, and piece of copy that the instruction does not ask to change.',
-    'Return ONLY valid JSON matching the exact schema with "schemaVersion": "1.0" and zero undeclared keys.',
-    'Keep section IDs stable, keep href values safe (#anchor, /, https://, mailto:), and omit fabricated imageUrl values.',
+    'Rules:',
+    '1. Preserve every section, ID, theme setting, button, and piece of copy that the instruction does not ask to change — copy them verbatim.',
+    '2. Return ONLY valid JSON matching the exact schema keys with "schemaVersion": "1.0" and zero undeclared keys.',
+    '3. Allowed theme.style values: "minimal", "editorial", "bold", "corporate", "playful", "luxury".',
+    '4. Allowed theme.borderRadius values: "none", "small", "medium", "large".',
+    '5. Allowed section.type values: "navbar", "hero", "about", "features", "services", "gallery", "testimonials", "pricing", "faq", "contact", "cta", "footer".',
+    '6. Allowed section.alignment values: "left", "center", "right". Allowed button.variant values: "primary", "secondary", "outline".',
+    '7. Keep section IDs unique and lowercase hyphenated. Only add or remove sections when explicitly asked.',
+    '8. Keep all href values strictly as internal anchors (#section-id), relative paths (/page), https:// URLs, or mailto: links. Never use javascript: or data: URLs.',
+    '9. Use 6-digit hex colors (#RRGGBB) with strong contrast between textColor and backgroundColor. Omit fabricated imageUrl values.',
   ].join('\n');
+}
+
+export const QUICK_SITE_EDIT_SUGGESTIONS: readonly string[] = [
+  'Add a concise 4-question FAQ section above the footer',
+  'Make the overall copy sharper, warmer, and more concise',
+  'Switch the palette to a warm dark theme with crisp contrast',
+  'Add a 3-tier pricing section with realistic plan names',
+];
+
+export const QUICK_SECTION_EDIT_SUGGESTIONS: readonly string[] = [
+  'Rewrite this headline to be bolder and more specific',
+  'Make the copy here more concise and scannable',
+  'Add one more compelling item card to this section',
+  'Center-align this section and strengthen the call to action',
+];
+
+/**
+ * Computes a concise human-readable summary of what changed between two website schemas.
+ */
+export function summarizeWebsiteDiff(before: WebsiteSchema, after: WebsiteSchema): string {
+  const parts: string[] = [];
+
+  if (JSON.stringify(before.site) !== JSON.stringify(after.site)) {
+    parts.push('site details');
+  }
+  if (JSON.stringify(before.theme) !== JSON.stringify(after.theme)) {
+    parts.push('theme');
+  }
+
+  const beforeMap = new Map(before.sections.map((s) => [s.id, s]));
+  const afterMap = new Map(after.sections.map((s) => [s.id, s]));
+
+  const added = after.sections.filter((s) => !beforeMap.has(s.id));
+  const removed = before.sections.filter((s) => !afterMap.has(s.id));
+  const modified = after.sections.filter((s) => {
+    const prev = beforeMap.get(s.id);
+    return prev ? JSON.stringify(prev) !== JSON.stringify(s) : false;
+  });
+
+  if (added.length > 0) {
+    const labels = added.slice(0, 2).map((s) => s.type).join(', ');
+    parts.push(added.length === 1 ? `added ${labels}` : `added ${added.length} sections (${labels})`);
+  }
+  if (removed.length > 0) {
+    const labels = removed.slice(0, 2).map((s) => s.type).join(', ');
+    parts.push(removed.length === 1 ? `removed ${labels}` : `removed ${removed.length} sections`);
+  }
+  if (modified.length > 0) {
+    const labels = modified.slice(0, 2).map((s) => s.type).join(', ');
+    parts.push(
+      modified.length === 1
+        ? `updated ${labels} section`
+        : `updated ${modified.length} sections (${labels}${modified.length > 2 ? ', …' : ''})`
+    );
+  }
+
+  if (parts.length === 0) {
+    const beforeOrder = before.sections.map((s) => s.id).join(',');
+    const afterOrder = after.sections.map((s) => s.id).join(',');
+    if (beforeOrder !== afterOrder) {
+      return 'Reordered sections.';
+    }
+    return 'Applied targeted review (no visible schema differences).';
+  }
+
+  const sentence = parts.join(', ');
+  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }
 
 /**
