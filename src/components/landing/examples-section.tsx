@@ -43,7 +43,7 @@ function StackedExampleCard({
     <div
       className="sticky flex items-start justify-center"
       style={{
-        top: `${5.5 + index * 2}rem`,
+        top: `${4 + index * 1.5}rem`,
         zIndex: index + 1,
       }}
     >

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AuthProvider } from '@/src/components/auth/auth-provider';
 import { SmoothScrollProvider } from '@/src/components/providers/smooth-scroll-provider';
 import { PageLoader } from '@/src/components/ui/page-loader';
+import { NeubrutalistScrollbar } from '@/src/components/ui/neubrutalist-scrollbar';
 import './globals.css';
 
 const bricolageGrotesque = Bricolage_Grotesque({
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PageLoader>
           <SmoothScrollProvider>
             <AuthProvider>{children}</AuthProvider>
+            <NeubrutalistScrollbar />
           </SmoothScrollProvider>
         </PageLoader>
       </body>

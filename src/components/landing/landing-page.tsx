@@ -21,7 +21,7 @@ import { HeroSection } from './hero-section';
 import { HowItWorksSection } from './how-it-works-section';
 import { LandingFooter } from './landing-footer';
 import { LandingHeader } from './landing-header';
-import { BlockReveal, ScrollProgressBar } from './motion-primitives';
+import { BlockReveal } from './motion-primitives';
 import { PricingSection } from './pricing-section';
 import { ProductPreview } from './product-preview';
 
@@ -72,7 +72,6 @@ export function LandingPageClient() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-bs-canvas text-bs-ink flex flex-col">
         <LandingHeader />
-        <ScrollProgressBar />
 
         <main className="w-full flex-1">
           {/* Pinned hero layer — recedes gently as the next sheet slides over it */}
