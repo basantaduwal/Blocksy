@@ -249,6 +249,31 @@
     outline-offset: 2px;
   }
 
+  textarea {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--sf-ink) 30%, transparent) transparent;
+  }
+
+  textarea::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  textarea::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  textarea::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--sf-ink) 28%, transparent);
+    border-radius: 999px;
+  }
+
+  textarea::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

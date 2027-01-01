@@ -36,6 +36,7 @@ import {
   type ProjectViewMode,
 } from '@/src/lib/utils/projects';
 import { useThemeSync } from '@/src/hooks/use-theme';
+import { useUIStore } from '@/src/stores/ui-store';
 import type { ProjectRow } from '@/src/types/database';
 import { DashboardProfilePanel } from './dashboard-profile-panel';
 import { DeleteProjectDialog } from './delete-project-dialog';
@@ -79,10 +80,23 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const hydrated = useUIStore((s) => s.hydrated);
+  const defaultProjectSort = useUIStore((s) => s.defaultProjectSort);
+  const defaultProjectView = useUIStore((s) => s.defaultProjectView);
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>('all');
   const [sortOption, setSortOption] = useState<ProjectSortOption>('updated_desc');
   const [viewMode, setViewMode] = useState<ProjectViewMode>('grid');
+  const [prefsApplied, setPrefsApplied] = useState(false);
+
+  useEffect(() => {
+    if (hydrated && !prefsApplied) {
+      setSortOption(defaultProjectSort);
+      setViewMode(defaultProjectView);
+      setPrefsApplied(true);
+    }
+  }, [hydrated, prefsApplied, defaultProjectSort, defaultProjectView]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
@@ -446,7 +460,11 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                   Manage your account profile and workspace preferences.
                 </p>
               </div>
-              <DashboardProfilePanel mode={mode} />
+              <DashboardProfilePanel
+                mode={mode}
+                projects={projects}
+                onSignOut={handleSignOut}
+              />
             </>
           ) : (
             <>

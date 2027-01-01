@@ -115,7 +115,7 @@ function ColorField({
           value={value ?? ''}
           placeholder={fallback}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 font-mono text-xs"
+          className="h-9 min-h-9 py-1.5 font-mono text-xs"
         />
       </div>
     </div>
@@ -172,7 +172,7 @@ function ButtonEditor({
         label="Label"
         value={button.label}
         onChange={(e) => onChange({ ...button, label: e.target.value })}
-        className="h-9 text-xs"
+        className="h-9 min-h-9 py-1.5 text-xs"
       />
       <Input
         id={`${idPrefix}-href`}
@@ -180,7 +180,7 @@ function ButtonEditor({
         value={button.href}
         placeholder="#contact"
         onChange={(e) => onChange({ ...button, href: e.target.value })}
-        className="h-9 font-mono text-xs"
+        className="h-9 min-h-9 py-1.5 font-mono text-xs"
       />
       <Select
         id={`${idPrefix}-variant`}
@@ -190,7 +190,7 @@ function ButtonEditor({
         onChange={(e) =>
           onChange({ ...button, variant: e.target.value as WebsiteButton['variant'] })
         }
-        className="h-9 text-xs"
+        className="h-9 min-h-9 py-1.5 text-xs"
       />
     </div>
   );
@@ -267,7 +267,7 @@ export function PropertiesInspector({
                 value={schema.site.name}
                 maxLength={80}
                 onChange={(e) => onUpdateSite({ name: e.target.value })}
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Input
                 id="site-type"
@@ -275,7 +275,7 @@ export function PropertiesInspector({
                 value={schema.site.type}
                 maxLength={60}
                 onChange={(e) => onUpdateSite({ type: e.target.value })}
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Input
                 id="site-tagline"
@@ -285,7 +285,7 @@ export function PropertiesInspector({
                 onChange={(e) =>
                   onUpdateSite({ tagline: e.target.value || undefined })
                 }
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Textarea
                 id="site-description"
@@ -310,7 +310,7 @@ export function PropertiesInspector({
                 onChange={(e) =>
                   onUpdateTheme({ style: e.target.value as WebsiteThemeStyle })
                 }
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Select
                 id="theme-radius"
@@ -320,7 +320,7 @@ export function PropertiesInspector({
                 onChange={(e) =>
                   onUpdateTheme({ borderRadius: e.target.value as WebsiteBorderRadius })
                 }
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Select
                 id="theme-font-heading"
@@ -332,7 +332,7 @@ export function PropertiesInspector({
                     : 'DM Sans'
                 }
                 onChange={(e) => onUpdateTheme({ fontHeading: e.target.value })}
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Select
                 id="theme-font-body"
@@ -344,7 +344,7 @@ export function PropertiesInspector({
                     : 'DM Sans'
                 }
                 onChange={(e) => onUpdateTheme({ fontBody: e.target.value })}
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
             </div>
 
@@ -484,7 +484,7 @@ export function PropertiesInspector({
                     heading: e.target.value || undefined,
                   })
                 }
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Input
                 id={`subheading-${selectedSection.id}`}
@@ -496,7 +496,7 @@ export function PropertiesInspector({
                     subheading: e.target.value || undefined,
                   })
                 }
-                className="h-9 text-sm"
+                className="h-9 min-h-9 py-1.5 text-sm"
               />
               <Textarea
                 id={`desc-${selectedSection.id}`}
@@ -522,7 +522,7 @@ export function PropertiesInspector({
                       imageUrl: e.target.value || undefined,
                     })
                   }
-                  className="h-9 font-mono text-xs"
+                  className="h-9 min-h-9 py-1.5 font-mono text-xs"
                 />
               ) : null}
             </div>
@@ -634,47 +634,45 @@ export function PropertiesInspector({
                         onChange={(e) =>
                           onUpdateItem(selectedSection.id, idx, { title: e.target.value })
                         }
-                        className="h-8 text-xs"
+                        className="h-9 min-h-9 px-2.5 py-1.5 text-xs"
                       />
                       <Textarea
                         id={`item-desc-${selectedSection.id}-${idx}`}
                         label="Description"
-                        rows={2}
+                        rows={4}
                         maxLength={500}
                         value={item.description}
                         onChange={(e) =>
                           onUpdateItem(selectedSection.id, idx, { description: e.target.value })
                         }
-                        className="text-xs"
+                        className="min-h-[92px] px-2.5 py-2 text-xs leading-relaxed"
                       />
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          id={`item-meta-${selectedSection.id}-${idx}`}
-                          label={selectedSection.type === 'navbar' ? 'Link' : 'Meta'}
-                          value={item.meta ?? ''}
-                          maxLength={80}
-                          placeholder={selectedSection.type === 'navbar' ? '#about' : 'Optional'}
-                          onChange={(e) =>
-                            onUpdateItem(selectedSection.id, idx, {
-                              meta: e.target.value || undefined,
-                            })
-                          }
-                          className="h-8 text-xs"
-                        />
-                        <Input
-                          id={`item-price-${selectedSection.id}-${idx}`}
-                          label="Price"
-                          value={item.price ?? ''}
-                          maxLength={40}
-                          placeholder="Optional"
-                          onChange={(e) =>
-                            onUpdateItem(selectedSection.id, idx, {
-                              price: e.target.value || undefined,
-                            })
-                          }
-                          className="h-8 text-xs"
-                        />
-                      </div>
+                      <Input
+                        id={`item-meta-${selectedSection.id}-${idx}`}
+                        label={selectedSection.type === 'navbar' ? 'Link' : 'Meta'}
+                        value={item.meta ?? ''}
+                        maxLength={80}
+                        placeholder={selectedSection.type === 'navbar' ? '#about' : 'Optional'}
+                        onChange={(e) =>
+                          onUpdateItem(selectedSection.id, idx, {
+                            meta: e.target.value || undefined,
+                          })
+                        }
+                        className="h-9 min-h-9 px-2.5 py-1.5 text-xs"
+                      />
+                      <Input
+                        id={`item-price-${selectedSection.id}-${idx}`}
+                        label="Price"
+                        value={item.price ?? ''}
+                        maxLength={40}
+                        placeholder="Optional"
+                        onChange={(e) =>
+                          onUpdateItem(selectedSection.id, idx, {
+                            price: e.target.value || undefined,
+                          })
+                        }
+                        className="h-9 min-h-9 px-2.5 py-1.5 text-xs"
+                      />
                     </div>
                   ))}
                 </div>

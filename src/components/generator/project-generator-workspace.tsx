@@ -43,6 +43,7 @@ import {
 } from '@/src/components/website-renderer/website-renderer';
 import { formatSectionTypeLabel } from '@/src/components/website-renderer/utils';
 import { useThemeSync } from '@/src/hooks/use-theme';
+import { useUIStore } from '@/src/stores/ui-store';
 import { SAMPLE_PREVIEW_WEBSITE } from '@/src/lib/ai/sample-schema';
 import {
   QUICK_SECTION_EDIT_SUGGESTIONS,
@@ -187,6 +188,19 @@ export function ProjectGeneratorWorkspace() {
   const [stageTab, setStageTab] = useState<StageTab>('preview');
   const [viewport, setViewport] = useState<PreviewViewport>('desktop');
   const [copiedJson, setCopiedJson] = useState(false);
+
+  const hydrated = useUIStore((s) => s.hydrated);
+  const defaultPreviewViewport = useUIStore((s) => s.defaultPreviewViewport);
+  const defaultPreferredStyle = useUIStore((s) => s.defaultPreferredStyle);
+  const prefsAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (hydrated && !prefsAppliedRef.current) {
+      setViewport(defaultPreviewViewport);
+      setPreferredStyle(defaultPreferredStyle);
+      prefsAppliedRef.current = true;
+    }
+  }, [hydrated, defaultPreviewViewport, defaultPreferredStyle]);
 
   const draftRef = useRef<WebsiteSchema | null>(null);
   const lastEditMetaRef = useRef<{ key: string | null; at: number }>({ key: null, at: 0 });
