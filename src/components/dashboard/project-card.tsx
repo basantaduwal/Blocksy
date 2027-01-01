@@ -9,9 +9,9 @@ import type { ProjectRow, ProjectStatus } from '@/src/types/database';
 import { ProjectThumbnail } from './project-thumbnail';
 
 const STATUS_DOT_CLASSES: Record<ProjectStatus, string> = {
-  published: 'bg-sf-mint',
-  draft: 'bg-sf-accent',
-  archived: 'bg-sf-surface-muted',
+  published: 'bg-bs-mint',
+  draft: 'bg-bs-accent',
+  archived: 'bg-bs-surface-muted',
 };
 
 export interface ProjectItemProps {
@@ -54,10 +54,10 @@ export function ProjectGridCard({
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-sf-ink-muted">
+          <div className="flex items-center gap-2 text-xs font-medium text-bs-ink-muted">
             <span className="inline-flex items-center gap-1.5">
               <span
-                className={`h-2.5 w-2.5 border border-sf-border ${STATUS_DOT_CLASSES[project.status]}`}
+                className={`h-2.5 w-2.5 border border-bs-border ${STATUS_DOT_CLASSES[project.status]}`}
                 aria-hidden="true"
               />
               {statusLabel}
@@ -70,17 +70,17 @@ export function ProjectGridCard({
 
           <Link
             href={getProjectHref(project, previewMode)}
-            className="mt-2 block font-display text-xl font-bold leading-snug text-sf-ink hover:underline underline-offset-4"
+            className="mt-2 block font-display text-xl font-bold leading-snug text-bs-ink hover:underline underline-offset-4"
           >
             {project.name}
           </Link>
 
-          <p className="mt-1.5 text-sm leading-relaxed text-sf-ink-muted">
+          <p className="mt-1.5 text-sm leading-relaxed text-bs-ink-muted">
             {project.description || 'No description added yet.'}
           </p>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-2 border-t-2 border-sf-border pt-4">
+        <div className="mt-5 flex items-center justify-between gap-2 border-t-2 border-bs-border pt-4">
           <Link href={getProjectHref(project, previewMode)} className="shrink-0">
             <Button variant="surface" size="sm">
               Open
@@ -114,7 +114,7 @@ export function ProjectGridCard({
             <Button
               variant="ghost"
               size="sm"
-              className="h-9 w-9 p-0 text-sf-danger hover:bg-sf-danger-surface hover:text-sf-danger-ink"
+              className="h-9 w-9 p-0 text-bs-danger hover:bg-bs-danger-surface hover:text-bs-danger-ink"
               disabled={isBusy}
               onClick={() => onDelete(project)}
               aria-label={`Delete ${project.name}`}
@@ -140,30 +140,30 @@ export function ProjectListRow({
   const statusLabel = formatProjectStatusLabel(project.status);
 
   return (
-    <tr className="border-b border-sf-border/40 last:border-b-0 transition-colors hover:bg-sf-surface-muted/60">
+    <tr className="border-b border-bs-border/40 last:border-b-0 transition-colors hover:bg-bs-surface-muted/60">
       <td className="px-4 py-3.5">
         <Link
           href={getProjectHref(project, previewMode)}
-          className="font-display text-sm font-bold text-sf-ink hover:underline underline-offset-4"
+          className="font-display text-sm font-bold text-bs-ink hover:underline underline-offset-4"
         >
           {project.name}
         </Link>
         {project.description ? (
-          <p className="mt-0.5 max-w-md truncate text-xs text-sf-ink-muted">
+          <p className="mt-0.5 max-w-md truncate text-xs text-bs-ink-muted">
             {project.description}
           </p>
         ) : null}
       </td>
-      <td className="px-4 py-3.5 text-xs font-medium text-sf-ink-muted whitespace-nowrap">
+      <td className="px-4 py-3.5 text-xs font-medium text-bs-ink-muted whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <span
-            className={`h-2.5 w-2.5 border border-sf-border ${STATUS_DOT_CLASSES[project.status]}`}
+            className={`h-2.5 w-2.5 border border-bs-border ${STATUS_DOT_CLASSES[project.status]}`}
             aria-hidden="true"
           />
           {statusLabel}
         </span>
       </td>
-      <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-sf-ink-muted whitespace-nowrap">
+      <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-bs-ink-muted whitespace-nowrap">
         {formatRelativeDate(project.updated_at)}
       </td>
       <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -198,7 +198,7 @@ export function ProjectListRow({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0 text-sf-danger hover:bg-sf-danger-surface hover:text-sf-danger-ink"
+            className="h-8 w-8 p-0 text-bs-danger hover:bg-bs-danger-surface hover:text-bs-danger-ink"
             disabled={isBusy}
             onClick={() => onDelete(project)}
             aria-label={`Delete ${project.name}`}

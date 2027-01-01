@@ -44,13 +44,13 @@ export function BlocksyLogo({ size = 'md', showWordmark = true, className }: Blo
       className={cn(HEIGHT_CLASSES[size], 'w-auto shrink-0 select-none', className)}
     >
       {/* Top-left energetic spark bars */}
-      <path d={SPARKS_PATH} fill="var(--sf-ink)" />
+      <path d={SPARKS_PATH} fill="var(--bs-ink)" />
 
       {/* Outer light rim only in dark mode so the chunky black cube pops off dark surfaces */}
       <path
         d={CUBE_OUTER_PATH}
         fill="none"
-        stroke="var(--sf-border)"
+        stroke="var(--bs-border)"
         strokeWidth="20"
         strokeLinejoin="round"
         className="hidden dark:block"
@@ -66,7 +66,7 @@ export function BlocksyLogo({ size = 'md', showWordmark = true, className }: Blo
 
       {/* Chamfered Blocksy wordmark & curved underline */}
       {showWordmark ? (
-        <path d={WORDMARK_PATH} fill="var(--sf-ink)" fillRule="evenodd" />
+        <path d={WORDMARK_PATH} fill="var(--bs-ink)" fillRule="evenodd" />
       ) : null}
     </svg>
   );

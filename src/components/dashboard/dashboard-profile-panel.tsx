@@ -371,14 +371,14 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
 
       <Card variant="muted" className="lg:col-span-4">
         <CardContent className="mt-0 flex flex-col items-start gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-[4px] sf-border bg-sf-accent font-display text-xl font-extrabold text-sf-accent-ink">
+          <div className="flex h-14 w-14 items-center justify-center rounded-[4px] bs-border bg-bs-accent font-display text-xl font-extrabold text-bs-accent-ink">
             {getInitials(fullName, email)}
           </div>
           <div className="min-w-0 w-full">
-            <p className="font-display text-lg font-bold text-sf-ink truncate">
+            <p className="font-display text-lg font-bold text-bs-ink truncate">
               {fullName.trim() || 'Blocksy User'}
             </p>
-            <p className="text-xs text-sf-ink-muted truncate">{email}</p>
+            <p className="text-xs text-bs-ink-muted truncate">{email}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge variant={emailConfirmed ? 'mint' : 'warning'}>
@@ -387,9 +387,9 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
             {memberSince ? <Badge variant="neutral">Since {memberSince}</Badge> : null}
           </div>
           {studioBrandName ? (
-            <div className="w-full border-t-2 border-sf-border pt-3 text-xs">
-              <p className="text-sf-ink-muted">Studio name</p>
-              <p className="mt-0.5 font-semibold text-sf-ink truncate">{studioBrandName}</p>
+            <div className="w-full border-t-2 border-bs-border pt-3 text-xs">
+              <p className="text-bs-ink-muted">Studio name</p>
+              <p className="mt-0.5 font-semibold text-bs-ink truncate">{studioBrandName}</p>
             </div>
           ) : null}
         </CardContent>
@@ -407,16 +407,16 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
-          <p className="mb-2.5 text-sm font-bold text-sf-ink">Theme mode</p>
+          <p className="mb-2.5 text-sm font-bold text-bs-ink">Theme mode</p>
           <div className="grid grid-cols-2 gap-3 max-w-sm">
             <button
               type="button"
               onClick={() => setTheme('light')}
               aria-pressed={theme === 'light'}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] sf-border px-4 py-2 text-sm font-bold transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] bs-border px-4 py-2 text-sm font-bold transition-colors ${
                 theme === 'light'
-                  ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                  : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                  ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                  : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
               }`}
             >
               <Sun className="h-4 w-4" aria-hidden="true" />
@@ -426,10 +426,10 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
               type="button"
               onClick={() => setTheme('dark')}
               aria-pressed={theme === 'dark'}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] sf-border px-4 py-2 text-sm font-bold transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] bs-border px-4 py-2 text-sm font-bold transition-colors ${
                 theme === 'dark'
-                  ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                  : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                  ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                  : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
               }`}
             >
               <Moon className="h-4 w-4" aria-hidden="true" />
@@ -438,8 +438,8 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
           </div>
         </div>
 
-        <div className="border-t-2 border-sf-border pt-5">
-          <p className="mb-2.5 text-sm font-bold text-sf-ink">Accent color</p>
+        <div className="border-t-2 border-bs-border pt-5">
+          <p className="mb-2.5 text-sm font-bold text-bs-ink">Accent color</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {ACCENT_OPTIONS.map((option) => {
               const active = accent === option.id;
@@ -449,17 +449,17 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
                   type="button"
                   onClick={() => setAccent(option.id)}
                   aria-pressed={active}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[4px] sf-border px-3 py-2 text-sm font-bold transition-colors ${
+                  className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[4px] bs-border px-3 py-2 text-sm font-bold transition-colors ${
                     active
-                      ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                      : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                      ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                      : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                   }`}
                 >
                   {active ? (
                     <Check className="h-4 w-4 shrink-0 stroke-[3]" aria-hidden="true" />
                   ) : (
                     <span
-                      className={`h-4 w-4 shrink-0 rounded-[2px] border-2 border-sf-border ${option.swatch}`}
+                      className={`h-4 w-4 shrink-0 rounded-[2px] border-2 border-bs-border ${option.swatch}`}
                       aria-hidden="true"
                     />
                   )}
@@ -468,7 +468,7 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-sf-ink-muted">
+          <p className="mt-3 text-xs text-bs-ink-muted">
             Changes apply immediately and are saved in this browser.
           </p>
         </div>
@@ -487,7 +487,7 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
       <CardContent className="space-y-6">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <p className="mb-2 text-sm font-bold text-sf-ink">Default project view</p>
+            <p className="mb-2 text-sm font-bold text-bs-ink">Default project view</p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -496,10 +496,10 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
                   setPrefsMessage('Default project view set to Grid.');
                 }}
                 aria-pressed={defaultProjectView === 'grid'}
-                className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] sf-border px-3 py-2 text-sm font-bold transition-colors ${
+                className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] bs-border px-3 py-2 text-sm font-bold transition-colors ${
                   defaultProjectView === 'grid'
-                    ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                    : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                    ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                    : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
@@ -512,10 +512,10 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
                   setPrefsMessage('Default project view set to List.');
                 }}
                 aria-pressed={defaultProjectView === 'list'}
-                className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] sf-border px-3 py-2 text-sm font-bold transition-colors ${
+                className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] bs-border px-3 py-2 text-sm font-bold transition-colors ${
                   defaultProjectView === 'list'
-                    ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                    : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                    ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                    : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                 }`}
               >
                 <List className="h-4 w-4" aria-hidden="true" />
@@ -535,9 +535,9 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
           />
         </div>
 
-        <div className="border-t-2 border-sf-border pt-5 space-y-5">
+        <div className="border-t-2 border-bs-border pt-5 space-y-5">
           <div>
-            <p className="mb-2 text-sm font-bold text-sf-ink">Default editor preview size</p>
+            <p className="mb-2 text-sm font-bold text-bs-ink">Default editor preview size</p>
             <div className="grid grid-cols-3 gap-2 max-w-md">
               {(
                 [
@@ -556,10 +556,10 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
                       setPrefsMessage(`Editor will open in ${label} preview by default.`);
                     }}
                     aria-pressed={active}
-                    className={`flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] sf-border px-3 py-2 text-xs sm:text-sm font-bold transition-colors ${
+                    className={`flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] bs-border px-3 py-2 text-xs sm:text-sm font-bold transition-colors ${
                       active
-                        ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                        : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                        ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                        : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -584,8 +584,8 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
 
         {prefsMessage ? <Alert variant="success" title={prefsMessage} /> : null}
 
-        <div className="border-t-2 border-sf-border pt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-sf-ink-muted">
+        <div className="border-t-2 border-bs-border pt-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-bs-ink-muted">
             Restore theme, accent, view, sort, and editor defaults.
           </p>
           <Button type="button" variant="outline" size="sm" onClick={handleResetPreferences}>
@@ -625,7 +625,7 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
                 <button
                   type="button"
                   onClick={() => setShowNewPassword((prev) => !prev)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink-muted hover:text-sf-ink"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-bs-ink-muted hover:text-bs-ink"
                   aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                 >
                   {showNewPassword ? (
@@ -668,7 +668,7 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
       <Card variant="muted" className="lg:col-span-5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <ShieldCheck className="h-5 w-5 text-sf-ink" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-bs-ink" aria-hidden="true" />
             Sessions &amp; recovery
           </CardTitle>
           <CardDescription>
@@ -713,28 +713,28 @@ export function DashboardProfilePanel({ mode, projects, onSignOut }: DashboardPr
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-y-2 border-sf-border py-4">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-y-2 border-bs-border py-4">
             <div>
-              <dt className="text-xs text-sf-ink-muted">Total</dt>
-              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-sf-ink">
+              <dt className="text-xs text-bs-ink-muted">Total</dt>
+              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-bs-ink">
                 {counts.all}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-sf-ink-muted">Published</dt>
-              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-sf-ink">
+              <dt className="text-xs text-bs-ink-muted">Published</dt>
+              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-bs-ink">
                 {counts.published}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-sf-ink-muted">Drafts</dt>
-              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-sf-ink">
+              <dt className="text-xs text-bs-ink-muted">Drafts</dt>
+              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-bs-ink">
                 {counts.draft}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-sf-ink-muted">Archived</dt>
-              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-sf-ink">
+              <dt className="text-xs text-bs-ink-muted">Archived</dt>
+              <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-bs-ink">
                 {counts.archived}
               </dd>
             </div>

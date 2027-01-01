@@ -6,19 +6,19 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/src/lib/utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 font-display font-bold whitespace-nowrap shrink-0 rounded-[4px] sf-border cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-x-0 disabled:translate-y-0 sf-pressable',
+  'inline-flex items-center justify-center gap-2 font-display font-bold whitespace-nowrap shrink-0 rounded-[4px] bs-border cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-x-0 disabled:translate-y-0 bs-pressable',
   {
     variants: {
       variant: {
-        primary: 'bg-sf-accent text-sf-accent-ink hover:bg-sf-accent-hover sf-shadow-sm',
-        secondary: 'bg-sf-secondary text-sf-secondary-ink hover:bg-sf-secondary-hover sf-shadow-sm',
-        mint: 'bg-sf-mint text-sf-mint-ink hover:bg-sf-mint-hover sf-shadow-sm',
-        lavender: 'bg-sf-lavender text-sf-lavender-ink hover:bg-sf-lavender-hover sf-shadow-sm',
-        surface: 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted sf-shadow-sm',
-        outline: 'bg-transparent text-sf-ink hover:bg-sf-surface-muted sf-shadow-sm',
+        primary: 'bg-bs-accent text-bs-accent-ink hover:bg-bs-accent-hover bs-shadow-sm',
+        secondary: 'bg-bs-secondary text-bs-secondary-ink hover:bg-bs-secondary-hover bs-shadow-sm',
+        mint: 'bg-bs-mint text-bs-mint-ink hover:bg-bs-mint-hover bs-shadow-sm',
+        lavender: 'bg-bs-lavender text-bs-lavender-ink hover:bg-bs-lavender-hover bs-shadow-sm',
+        surface: 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted bs-shadow-sm',
+        outline: 'bg-transparent text-bs-ink hover:bg-bs-surface-muted bs-shadow-sm',
         ghost:
-          'border-transparent bg-transparent text-sf-ink shadow-none hover:bg-sf-surface-muted hover:border-sf-border hover:shadow-none',
-        danger: 'bg-sf-danger text-white hover:brightness-95 sf-shadow-sm',
+          'border-transparent bg-transparent text-bs-ink shadow-none hover:bg-bs-surface-muted hover:border-bs-border hover:shadow-none',
+        danger: 'bg-bs-danger text-white hover:brightness-95 bs-shadow-sm',
       },
       size: {
         sm: 'min-h-9 px-3.5 py-1.5 text-sm',

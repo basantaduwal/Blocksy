@@ -13,10 +13,10 @@ export interface ProjectThumbnailProps {
 }
 
 const FALLBACK_SURFACES = [
-  'bg-sf-accent/35',
-  'bg-sf-mint/45',
-  'bg-sf-lavender/45',
-  'bg-sf-secondary/35',
+  'bg-bs-accent/35',
+  'bg-bs-mint/45',
+  'bg-bs-lavender/45',
+  'bg-bs-secondary/35',
 ] as const;
 
 function pickSurfaceClass(name: string): string {
@@ -41,7 +41,7 @@ export function ProjectThumbnail({
     return (
       <div
         className={cn(
-          'relative w-full overflow-hidden border-b-2 border-sf-border bg-sf-surface-muted',
+          'relative w-full overflow-hidden border-b-2 border-bs-border bg-bs-surface-muted',
           aspectClassName,
           className
         )}
@@ -60,7 +60,7 @@ export function ProjectThumbnail({
   return (
     <div
       className={cn(
-        'relative flex w-full flex-col justify-between overflow-hidden border-b-2 border-sf-border p-4',
+        'relative flex w-full flex-col justify-between overflow-hidden border-b-2 border-bs-border p-4',
         fallbackSurface,
         aspectClassName,
         className
@@ -68,20 +68,20 @@ export function ProjectThumbnail({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 border border-sf-border bg-sf-surface" />
-          <span className="h-2.5 w-2.5 border border-sf-border bg-sf-surface" />
-          <span className="h-2.5 w-2.5 border border-sf-border bg-sf-surface" />
+          <span className="h-2.5 w-2.5 border border-bs-border bg-bs-surface" />
+          <span className="h-2.5 w-2.5 border border-bs-border bg-bs-surface" />
+          <span className="h-2.5 w-2.5 border border-bs-border bg-bs-surface" />
         </div>
-        <Globe className="h-4 w-4 text-sf-ink/70" aria-hidden="true" />
+        <Globe className="h-4 w-4 text-bs-ink/70" aria-hidden="true" />
       </div>
 
       <div className="space-y-2" aria-hidden="true">
-        <div className="h-3 w-3/4 rounded-[2px] border border-sf-border/70 bg-sf-surface" />
-        <div className="h-2 w-1/2 rounded-[2px] bg-sf-ink/20" />
+        <div className="h-3 w-3/4 rounded-[2px] border border-bs-border/70 bg-bs-surface" />
+        <div className="h-2 w-1/2 rounded-[2px] bg-bs-ink/20" />
         <div className="grid grid-cols-3 gap-1.5 pt-1">
-          <div className="h-6 rounded-[2px] border border-sf-border/50 bg-sf-surface/80" />
-          <div className="h-6 rounded-[2px] border border-sf-border/50 bg-sf-surface/80" />
-          <div className="h-6 rounded-[2px] border border-sf-border/50 bg-sf-surface/80" />
+          <div className="h-6 rounded-[2px] border border-bs-border/50 bg-bs-surface/80" />
+          <div className="h-6 rounded-[2px] border border-bs-border/50 bg-bs-surface/80" />
+          <div className="h-6 rounded-[2px] border border-bs-border/50 bg-bs-surface/80" />
         </div>
       </div>
     </div>

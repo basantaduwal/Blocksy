@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Check, Moon, Sun } from 'lucide-react';
 import {
   Badge,
@@ -28,14 +29,62 @@ const accentOptions: { id: AccentPreset; label: string; swatch: string }[] = [
 ];
 
 const phases = [
-  { num: '01', name: 'Foundation & Design System', status: 'Complete', variant: 'success' as const },
-  { num: '02', name: 'Landing Page & Auth', status: 'Next', variant: 'accent' as const },
-  { num: '03', name: 'Project Dashboard', status: 'Queued', variant: 'neutral' as const },
-  { num: '04', name: 'Gemini AI Generator Engine', status: 'Queued', variant: 'neutral' as const },
-  { num: '05', name: 'Three-Panel Website Editor', status: 'Queued', variant: 'neutral' as const },
-  { num: '06', name: 'AI Editing & Version History', status: 'Queued', variant: 'neutral' as const },
-  { num: '07', name: 'ZIP Source Export', status: 'Queued', variant: 'neutral' as const },
-  { num: '08', name: 'Testing & Production Launch', status: 'Queued', variant: 'neutral' as const },
+  {
+    num: '01',
+    name: 'Foundation & Design System',
+    detail: 'Tokens, accessible primitives, validation, and Supabase schema.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '02',
+    name: 'Landing Page & Auth',
+    detail: 'Marketing site, pricing, login, signup, and password recovery.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '03',
+    name: 'Project Dashboard & Settings',
+    detail: 'Search, status filters, CRUD, duplication, and 5-tab settings.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '04',
+    name: 'Gemini Generator Engine',
+    detail: 'Structured WebsiteSchema drafting with strict Zod guardrails.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '05',
+    name: 'Three-Panel Website Editor',
+    detail: 'Section manager, isolated canvas, inspector, and undo/redo.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '06',
+    name: 'Targeted Edits & Version History',
+    detail: 'Whole-site or single-section edits and immutable snapshot restore.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '07',
+    name: 'ZIP Source Export',
+    detail: 'Downloadable standalone Vite + React + Tailwind project archives.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
+  {
+    num: '08',
+    name: 'Testing & Production Launch',
+    detail: 'Unit tests, security headers, health check, 404/error pages, and QA.',
+    status: 'Complete',
+    variant: 'success' as const,
+  },
 ];
 
 export function FoundationWorkbench() {
@@ -45,41 +94,49 @@ export function FoundationWorkbench() {
   const dialog = useDisclosure(false);
 
   return (
-    <div id="top" className="min-h-screen bg-sf-canvas text-sf-ink">
+    <div id="top" className="min-h-screen bg-bs-canvas text-bs-ink">
       <StudioHeader onOpenDialog={dialog.open} />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Phase 1 Introduction & Live Theme Controls */}
-        <section className="py-12 border-b-2 border-sf-border">
+        {/* Introduction & Live Theme Controls */}
+        <section className="py-12 border-b-2 border-bs-border">
           <div className="grid gap-8 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-sf-ink-muted">
-                <span>Phase 1 Foundation</span>
+              <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-bs-ink-muted">
+                <span>Blocksy Design System</span>
                 <span aria-hidden="true">·</span>
-                <span>Design System & Architecture</span>
+                <span>Live Component &amp; Architecture Reference</span>
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-sf-ink">
-                From an idea to a website, in seconds.
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-bs-ink">
+                Tokens, components, and system docs.
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-sf-ink-muted">
-                This workbench verifies Blocksy&apos;s Modern Neubrutalist tokens, accessible UI
-                primitives, Next.js 16 App Router architecture, Zod schema validation, and Supabase
-                database prep before building Phase 2.
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-bs-ink-muted">
+                Reference guide for Blocksy&apos;s palette, typography, elevation, reusable UI
+                primitives, validated website schema, API routes, and shipped milestones.
               </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/dashboard">
+                  <Button variant="primary">Open Studio</Button>
+                </Link>
+                <Link href="/">
+                  <Button variant="surface">Back to Home</Button>
+                </Link>
+              </div>
             </div>
 
             <Card variant="default" className="lg:col-span-5 flex flex-col justify-between">
               <CardHeader>
                 <CardTitle>Live Theme Controls</CardTitle>
                 <CardDescription>
-                  Switch surface polarity and accent tokens without altering component code.
+                  Switch surface mode and active accent preset across the studio. Named palette
+                  swatches below remain fixed to their true hex values.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="flex items-center justify-between gap-4 border-b-2 border-sf-border pb-4">
+                <div className="flex items-center justify-between gap-4 border-b-2 border-bs-border pb-4">
                   <div>
-                    <p className="text-sm font-semibold text-sf-ink">Appearance mode</p>
-                    <p className="text-xs text-sf-ink-muted">
+                    <p className="text-sm font-semibold text-bs-ink">Appearance mode</p>
+                    <p className="text-xs text-bs-ink-muted">
                       Active: {theme === 'dark' ? 'Dark' : 'Light'}
                     </p>
                   </div>
@@ -104,7 +161,7 @@ export function FoundationWorkbench() {
                 </div>
 
                 <div>
-                  <p className="mb-2.5 text-sm font-semibold text-sf-ink">Accent preset</p>
+                  <p className="mb-2.5 text-sm font-semibold text-bs-ink">Accent preset</p>
                   <div className="grid grid-cols-2 gap-2.5">
                     {accentOptions.map((option) => {
                       const active = accent === option.id;
@@ -114,17 +171,17 @@ export function FoundationWorkbench() {
                           type="button"
                           onClick={() => setAccent(option.id)}
                           aria-pressed={active}
-                          className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[4px] sf-border px-3 py-2 text-sm font-bold transition-colors ${
+                          className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[4px] bs-border px-3 py-2 text-sm font-bold transition-colors ${
                             active
-                              ? 'bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                              : 'bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                              ? 'bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                              : 'bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                           }`}
                         >
                           {active ? (
                             <Check className="h-4 w-4 shrink-0 stroke-[3]" aria-hidden="true" />
                           ) : (
                             <span
-                              className={`h-4 w-4 shrink-0 rounded-[2px] border-2 border-sf-border ${option.swatch}`}
+                              className={`h-4 w-4 shrink-0 rounded-[2px] border-2 border-bs-border ${option.swatch}`}
                               aria-hidden="true"
                             />
                           )}
@@ -143,46 +200,69 @@ export function FoundationWorkbench() {
         <PrimitivesSection onOpenDialog={dialog.open} />
         <ArchitectureSection />
 
-        {/* Roadmap Status */}
+        {/* Delivery Roadmap */}
         <section id="roadmap" className="scroll-mt-24 py-12">
-          <div className="mb-8">
-            <p className="text-sm font-semibold text-sf-ink-muted">04. Delivery Roadmap</p>
-            <h2 className="mt-1 font-display text-3xl font-extrabold text-sf-ink">
-              Phase 1 Complete — Ready for Review
-            </h2>
-            <p className="mt-2 max-w-2xl text-base leading-relaxed text-sf-ink-muted">
-              No landing page, auth flow, dashboard, AI engine, or editor screens have been built
-              yet. Approve Phase 1 to proceed to Phase 2.
-            </p>
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-bs-ink-muted">04. Delivery Roadmap</p>
+              <h2 className="mt-1 font-display text-3xl font-extrabold text-bs-ink">
+                All 8 Milestones Complete
+              </h2>
+              <p className="mt-2 max-w-2xl text-base leading-relaxed text-bs-ink-muted">
+                Every planned Blocksy milestone — from the design system through production
+                hardening and ZIP export — is shipped and verified.
+              </p>
+            </div>
+            <Badge variant="success" className="self-start sm:self-auto">
+              8 / 8 Complete
+            </Badge>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
             {phases.map((phase) => (
-              <Card key={phase.num} variant="flat" padding="sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tabular-nums text-sf-ink-muted">
-                    Phase {phase.num}
-                  </span>
-                  <Badge variant={phase.variant}>{phase.status}</Badge>
+              <Card key={phase.num} variant="flat" padding="sm" className="flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-bs-ink-muted">
+                      Phase {phase.num}
+                    </span>
+                    <Badge variant={phase.variant}>{phase.status}</Badge>
+                  </div>
+                  <p className="mt-3 font-display text-base font-bold text-bs-ink">{phase.name}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-bs-ink-muted">{phase.detail}</p>
                 </div>
-                <p className="mt-3 font-display text-base font-bold text-sf-ink">{phase.name}</p>
               </Card>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="border-t-2 border-sf-border bg-sf-surface py-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-sm text-sf-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <BlocksyLogo size="sm" />
-          <p>Phase 1 Foundation Workbench · Awaiting approval for Phase 2</p>
+      <footer className="border-t-2 border-bs-border bg-bs-surface py-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 text-sm text-bs-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <Link href="/" aria-label="Blocksy home" className="inline-flex items-center">
+            <BlocksyLogo size="sm" />
+          </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold">
+            <Link href="/" className="hover:text-bs-ink">
+              Home
+            </Link>
+            <Link href="/pricing" className="hover:text-bs-ink">
+              Pricing
+            </Link>
+            <Link href="/dashboard" className="hover:text-bs-ink">
+              Dashboard
+            </Link>
+            <a href="#top" className="hover:text-bs-ink">
+              Back to top
+            </a>
+          </div>
         </div>
       </footer>
 
       <Dialog
         open={dialog.isOpen}
         onClose={dialog.close}
-        title="Neubrutalist Dialog Primitive"
+        title="Dialog Primitive"
         description="Accessible modal overlay with Escape handling, backdrop dismissal, and focus restoration."
         footer={
           <>
@@ -195,13 +275,17 @@ export function FoundationWorkbench() {
           </>
         }
       >
-        <div className="space-y-3 text-sm leading-relaxed text-sf-ink-muted">
+        <div className="space-y-3 text-sm leading-relaxed text-bs-ink-muted">
           <p>
-            Modals, confirmation prompts, project creation forms, and export settings in later
-            phases reuse this exact dialog primitive.
+            Project creation forms, delete confirmations, and studio modals reuse this exact dialog
+            primitive across the application.
           </p>
-          <p className="text-sf-ink font-medium">
-            Press <kbd className="rounded-[2px] border-2 border-sf-border bg-sf-surface-muted px-1.5 py-0.5 font-mono text-xs">Escape</kbd> or click outside to dismiss.
+          <p className="text-bs-ink font-medium">
+            Press{' '}
+            <kbd className="rounded-[2px] border-2 border-bs-border bg-bs-surface-muted px-1.5 py-0.5 font-mono text-xs">
+              Escape
+            </kbd>{' '}
+            or click outside to dismiss.
           </p>
         </div>
       </Dialog>

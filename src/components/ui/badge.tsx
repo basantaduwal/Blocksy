@@ -12,15 +12,15 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        neutral: 'border-sf-border bg-sf-surface-muted text-sf-ink',
-        accent: 'border-sf-border bg-sf-accent text-sf-accent-ink',
-        secondary: 'border-sf-border bg-sf-secondary text-sf-secondary-ink',
-        mint: 'border-sf-border bg-sf-mint text-sf-mint-ink',
-        lavender: 'border-sf-border bg-sf-lavender text-sf-lavender-ink',
-        success: 'border-sf-success bg-sf-success-surface text-sf-success-ink',
-        warning: 'border-sf-warning bg-sf-warning-surface text-sf-warning-ink',
-        danger: 'border-sf-danger bg-sf-danger-surface text-sf-danger-ink',
-        info: 'border-sf-info bg-sf-info-surface text-sf-info-ink',
+        neutral: 'border-bs-border bg-bs-surface-muted text-bs-ink',
+        accent: 'border-bs-border bg-bs-accent text-bs-accent-ink',
+        secondary: 'border-bs-border bg-bs-secondary text-bs-secondary-ink',
+        mint: 'border-bs-border bg-bs-mint text-bs-mint-ink',
+        lavender: 'border-bs-border bg-bs-lavender text-bs-lavender-ink',
+        success: 'border-bs-success bg-bs-success-surface text-bs-success-ink',
+        warning: 'border-bs-warning bg-bs-warning-surface text-bs-warning-ink',
+        danger: 'border-bs-danger bg-bs-danger-surface text-bs-danger-ink',
+        info: 'border-bs-info bg-bs-info-surface text-bs-info-ink',
       },
     },
     defaultVariants: {

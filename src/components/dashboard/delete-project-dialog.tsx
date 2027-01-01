@@ -59,10 +59,10 @@ export function DeleteProjectDialog({ project, onClose, onConfirm }: DeleteProje
         </>
       }
     >
-      <div className="space-y-3 text-sm leading-relaxed text-sf-ink-muted">
+      <div className="space-y-3 text-sm leading-relaxed text-bs-ink-muted">
         <p>
           If you only want to hide this website from active work, cancel and change its status to{' '}
-          <strong className="text-sf-ink">Archived</strong> instead.
+          <strong className="text-bs-ink">Archived</strong> instead.
         </p>
         {error ? <Alert variant="danger" title={error} /> : null}
       </div>

@@ -8,10 +8,10 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        info: 'border-sf-info bg-sf-info-surface text-sf-info-ink',
-        success: 'border-sf-success bg-sf-success-surface text-sf-success-ink',
-        warning: 'border-sf-warning bg-sf-warning-surface text-sf-warning-ink',
-        danger: 'border-sf-danger bg-sf-danger-surface text-sf-danger-ink',
+        info: 'border-bs-info bg-bs-info-surface text-bs-info-ink',
+        success: 'border-bs-success bg-bs-success-surface text-bs-success-ink',
+        warning: 'border-bs-warning bg-bs-warning-surface text-bs-warning-ink',
+        danger: 'border-bs-danger bg-bs-danger-surface text-bs-danger-ink',
       },
     },
     defaultVariants: {

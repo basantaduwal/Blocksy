@@ -42,7 +42,7 @@ export function Tabs({ items, activeId, onChange, ariaLabel, className }: TabsPr
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-[4px] sf-border bg-sf-surface-muted p-1.5"
+        className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-[4px] bs-border bg-bs-surface-muted p-1.5"
       >
         {items.map((item, index) => {
           const isActive = item.id === activeItem?.id;
@@ -60,8 +60,8 @@ export function Tabs({ items, activeId, onChange, ariaLabel, className }: TabsPr
               className={cn(
                 'min-h-9 cursor-pointer whitespace-nowrap shrink-0 rounded-[3px] px-4 py-1.5 font-display text-sm font-bold transition-colors duration-150',
                 isActive
-                  ? 'sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                  : 'border-2 border-transparent text-sf-ink-muted hover:text-sf-ink'
+                  ? 'bs-border bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                  : 'border-2 border-transparent text-bs-ink-muted hover:text-bs-ink'
               )}
             >
               {item.label}

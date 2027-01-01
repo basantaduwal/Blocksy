@@ -83,7 +83,7 @@ function SignupFormContent() {
       footer={
         <>
           Already have an account?{' '}
-          <Link href="/login" className="font-bold text-sf-ink underline underline-offset-4">
+          <Link href="/login" className="font-bold text-bs-ink underline underline-offset-4">
             Log in
           </Link>
         </>

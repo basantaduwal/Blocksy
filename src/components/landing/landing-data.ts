@@ -19,7 +19,7 @@ export const EXAMPLE_TEMPLATES: ExampleTemplate[] = [
     imageAlt: 'Sunlit concrete photography gallery displaying framed black-and-white prints',
     prompt:
       'Create a minimal editorial photography portfolio with a full-bleed hero, artist bio, gallery grid, client testimonials, and booking contact form.',
-    surfaceClass: 'bg-sf-lavender',
+    surfaceClass: 'bg-bs-lavender',
   },
   {
     id: 'roastery',
@@ -30,7 +30,7 @@ export const EXAMPLE_TEMPLATES: ExampleTemplate[] = [
     imageAlt: 'Ceramic pour-over coffee dripper and glass carafe on an oak cafe bar',
     prompt:
       'Build a warm website for an independent coffee roastery with a seasonal roast story, menu highlights, wholesale inquiry section, and cafe hours.',
-    surfaceClass: 'bg-sf-secondary',
+    surfaceClass: 'bg-bs-secondary',
   },
   {
     id: 'saas',
@@ -41,7 +41,7 @@ export const EXAMPLE_TEMPLATES: ExampleTemplate[] = [
     imageAlt: 'Minimal matte dark studio desk with anodized aluminum laptop and notebook',
     prompt:
       'Design a product launch page for a developer workflow tool with a clear hero, interactive feature breakdown, transparent pricing table, and FAQ.',
-    surfaceClass: 'bg-sf-mint',
+    surfaceClass: 'bg-bs-mint',
   },
 ];
 
@@ -72,7 +72,7 @@ export const PRICING_TIERS: PricingTier[] = [
     monthlyPrice: 0,
     annualPrice: 0,
     ctaLabel: 'Start free',
-    cardClass: 'bg-sf-surface',
+    cardClass: 'bg-bs-surface',
     limits: [
       { label: 'Active websites', value: '2 projects' },
       { label: 'AI generations', value: '15 / month' },
@@ -89,7 +89,7 @@ export const PRICING_TIERS: PricingTier[] = [
     annualPrice: 15,
     ctaLabel: 'Choose Builder',
     featured: true,
-    cardClass: 'bg-sf-accent',
+    cardClass: 'bg-bs-accent',
     limits: [
       { label: 'Active websites', value: '15 projects' },
       { label: 'AI generations', value: '200 / month' },
@@ -105,7 +105,7 @@ export const PRICING_TIERS: PricingTier[] = [
     monthlyPrice: 49,
     annualPrice: 39,
     ctaLabel: 'Choose Studio',
-    cardClass: 'bg-sf-lavender',
+    cardClass: 'bg-bs-lavender',
     limits: [
       { label: 'Active websites', value: 'Unlimited' },
       { label: 'AI generations', value: '1,000 / month' },

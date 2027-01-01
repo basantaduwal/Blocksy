@@ -17,11 +17,11 @@ export function ProductPreview() {
   const current = deviceConfig.find((item) => item.id === device) ?? deviceConfig[0];
 
   return (
-    <section className="py-12 sm:py-16 border-b-2 border-sf-border">
+    <section className="py-12 sm:py-16 border-b-2 border-bs-border">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-sf-ink-muted">Live preview example</p>
-          <h2 className="mt-1 font-display text-3xl font-extrabold text-sf-ink">
+          <p className="text-sm font-semibold text-bs-ink-muted">Live preview example</p>
+          <h2 className="mt-1 font-display text-3xl font-extrabold text-bs-ink">
             Generated sites match your prompt, not our chrome.
           </h2>
         </div>
@@ -29,7 +29,7 @@ export function ProductPreview() {
         <div
           role="group"
           aria-label="Preview viewport size"
-          className="inline-flex items-center gap-1 rounded-[4px] sf-border bg-sf-surface p-1 sf-shadow-sm shrink-0 self-start"
+          className="inline-flex items-center gap-1 rounded-[4px] bs-border bg-bs-surface p-1 bs-shadow-sm shrink-0 self-start"
         >
           {deviceConfig.map(({ id, label, Icon }) => {
             const active = device === id;
@@ -42,8 +42,8 @@ export function ProductPreview() {
                 className={cn(
                   'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap',
                   active
-                    ? 'bg-sf-ink text-sf-surface'
-                    : 'text-sf-ink-muted hover:bg-sf-surface-muted hover:text-sf-ink'
+                    ? 'bg-bs-ink text-bs-surface'
+                    : 'text-bs-ink-muted hover:bg-bs-surface-muted hover:text-bs-ink'
                 )}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -55,10 +55,10 @@ export function ProductPreview() {
       </div>
 
       {/* Outer Blocksy studio frame */}
-      <div className="rounded-[4px] sf-border-thick bg-sf-surface-muted p-4 sm:p-6 sf-shadow-md">
+      <div className="rounded-[4px] bs-border-thick bg-bs-surface-muted p-4 sm:p-6 bs-shadow-md">
         <div
           className={cn(
-            'mx-auto overflow-hidden rounded-[4px] sf-border bg-[#FAF8F5] text-[#1C1B19] transition-[max-width] duration-200',
+            'mx-auto overflow-hidden rounded-[4px] bs-border bg-[#FAF8F5] text-[#1C1B19] transition-[max-width] duration-200',
             current.widthClass
           )}
         >

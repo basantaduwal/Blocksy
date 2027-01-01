@@ -63,13 +63,13 @@ export function PrimitivesSection({ onOpenDialog }: PrimitivesSectionProps) {
   };
 
   return (
-    <section id="primitives" className="scroll-mt-24 py-12 border-b-2 border-sf-border">
+    <section id="primitives" className="scroll-mt-24 py-12 border-b-2 border-bs-border">
       <div className="mb-8">
-        <p className="text-sm font-semibold text-sf-ink-muted">02. UI Primitives</p>
-        <h2 className="mt-1 font-display text-3xl font-extrabold text-sf-ink">
+        <p className="text-sm font-semibold text-bs-ink-muted">02. UI Primitives</p>
+        <h2 className="mt-1 font-display text-3xl font-extrabold text-bs-ink">
           Reusable Component Library
         </h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-sf-ink-muted">
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-bs-ink-muted">
           Interactive building blocks crafted for keyboards, touchscreens, and high-contrast
           readability. Test button states, live form validation, badges, and modal dialogs directly.
         </p>
@@ -112,7 +112,7 @@ export function PrimitivesSection({ onOpenDialog }: PrimitivesSectionProps) {
               </Button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t-2 border-sf-border pt-5">
+            <div className="flex flex-wrap items-center gap-2 border-t-2 border-bs-border pt-5">
               <Badge variant="neutral">Draft</Badge>
               <Badge variant="accent">Active</Badge>
               <Badge variant="secondary">Coral</Badge>
@@ -125,12 +125,15 @@ export function PrimitivesSection({ onOpenDialog }: PrimitivesSectionProps) {
               <Badge variant="danger">Error</Badge>
             </div>
 
-            <div className="space-y-3 border-t-2 border-sf-border pt-5">
+            <div className="space-y-3 border-t-2 border-bs-border pt-5">
               <Alert variant="info" title="Accessible feedback">
                 Status banners pair distinct surface tokens with icons and semantic ARIA roles.
               </Alert>
-              <Alert variant="warning" title="Environment placeholders active">
-                Supabase client stays safely offline until real keys are configured in Phase 2/3.
+              <Alert variant="warning" title="Unsaved changes">
+                You have edits in the visual canvas. Save a new version before switching snapshots.
+              </Alert>
+              <Alert variant="success" title="Export ready">
+                Standalone Vite + React + Tailwind ZIP archive passed validation and is ready to run.
               </Alert>
             </div>
           </CardContent>
@@ -211,39 +214,39 @@ export function PrimitivesSection({ onOpenDialog }: PrimitivesSectionProps) {
         <Card variant="secondary" className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle>Coral Card</CardTitle>
-            <CardDescription className="text-sf-secondary-ink/85">
+            <CardDescription className="text-bs-secondary-ink/85">
               High-contrast Coral secondary surface for creative highlights and callouts.
             </CardDescription>
           </CardHeader>
-          <CardFooter className="border-sf-secondary-ink/40">
-            <span className="text-xs font-semibold text-sf-secondary-ink">#FF8A5B</span>
-            <span className="font-mono text-xs font-semibold text-sf-secondary-ink">AAA</span>
+          <CardFooter className="border-bs-secondary-ink/40">
+            <span className="text-xs font-semibold text-bs-secondary-ink">#FF8A5B</span>
+            <span className="font-mono text-xs font-semibold text-bs-secondary-ink">AAA</span>
           </CardFooter>
         </Card>
 
         <Card variant="mint" className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle>Mint Card</CardTitle>
-            <CardDescription className="text-sf-mint-ink/85">
+            <CardDescription className="text-bs-mint-ink/85">
               Fresh Mint accent block ideal for verified states and completion milestones.
             </CardDescription>
           </CardHeader>
-          <CardFooter className="border-sf-mint-ink/40">
-            <span className="text-xs font-semibold text-sf-mint-ink">#A8E6CF</span>
-            <Layers className="h-4 w-4 text-sf-mint-ink" aria-hidden="true" />
+          <CardFooter className="border-bs-mint-ink/40">
+            <span className="text-xs font-semibold text-bs-mint-ink">#A8E6CF</span>
+            <Layers className="h-4 w-4 text-bs-mint-ink" aria-hidden="true" />
           </CardFooter>
         </Card>
 
         <Card variant="lavender" className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle>Lavender Card</CardTitle>
-            <CardDescription className="text-sf-lavender-ink/85">
+            <CardDescription className="text-bs-lavender-ink/85">
               Bold Lavender surface for featured templates, tips, and inspector panels.
             </CardDescription>
           </CardHeader>
-          <CardFooter className="border-sf-lavender-ink/40">
-            <span className="text-xs font-semibold text-sf-lavender-ink">#B8A1FF</span>
-            <span className="font-mono text-xs font-semibold text-sf-lavender-ink">AAA</span>
+          <CardFooter className="border-bs-lavender-ink/40">
+            <span className="text-xs font-semibold text-bs-lavender-ink">#B8A1FF</span>
+            <span className="font-mono text-xs font-semibold text-bs-lavender-ink">AAA</span>
           </CardFooter>
         </Card>
       </div>

@@ -5,7 +5,7 @@ export default function ProjectDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-sf-canvas text-sf-ink">
+        <div className="flex min-h-screen items-center justify-center bg-bs-canvas text-bs-ink">
           <p className="font-display text-lg font-bold">Loading project…</p>
         </div>
       }

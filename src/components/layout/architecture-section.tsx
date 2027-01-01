@@ -98,15 +98,33 @@ const INVALID_SAMPLE_JSON = JSON.stringify(
 );
 
 const folderMap = [
-  { path: 'src/app/', role: 'Next.js 16 App Router layout, pages, globals.css, and upcoming API routes' },
-  { path: 'src/components/ui/', role: 'Neubrutalist primitives (Button, Input, Card, Badge, Dialog, Tabs, Alert)' },
-  { path: 'src/components/layout/', role: 'Application shells, top bar, and shared layout sections' },
-  { path: 'src/lib/validations/', role: 'Zod schemas for AI website JSON, env inspection, and forms' },
-  { path: 'src/lib/supabase/', role: 'Browser & request-scoped server Supabase client factories' },
-  { path: 'src/lib/ai/', role: 'Vendor-agnostic WebsiteAIProvider contract and registry' },
-  { path: 'src/stores/', role: 'SSR-safe Zustand stores for shared UI and upcoming editor state' },
-  { path: 'src/types/', role: 'Database row types and structured website JSON definitions' },
-  { path: 'supabase/migrations/', role: 'Version-controlled PostgreSQL schema with strict RLS policies' },
+  { path: 'src/app/', role: 'Next.js 16 App Router pages, layouts, metadata routes, and error pages' },
+  { path: 'src/app/api/', role: 'Authenticated Route Handlers for projects, generation, editing, restore, and ZIP export' },
+  { path: 'src/components/ui/', role: 'Core primitives (Button, Input, Card, Badge, Dialog, Tabs, Alert, Logo)' },
+  { path: 'src/components/landing/', role: 'Marketing landing page, interactive preview, pricing, and FAQ' },
+  { path: 'src/components/dashboard/', role: 'Project library, search/filters, dialogs, and 5-tab Settings panel' },
+  { path: 'src/components/editor/', role: 'Section manager and Properties Inspector with compact form controls' },
+  { path: 'src/components/generator/', role: 'Three-panel visual editor, Undo/Redo, version history, and export actions' },
+  { path: 'src/components/website-renderer/', role: 'Isolated renderer for 12 section types across desktop, tablet, and mobile' },
+  { path: 'src/lib/ai/', role: 'Vendor-agnostic generation/edit contract, prompts, diff summary, and Gemini provider' },
+  { path: 'src/lib/editor/', role: 'Immutable schema CRUD helpers for sections, items, site metadata, and theme' },
+  { path: 'src/lib/export/', role: 'Standalone Vite + React + Tailwind ZIP exporter with HTML/URL escaping' },
+  { path: 'src/lib/supabase/', role: 'Browser & request-scoped server Supabase clients and error formatting' },
+  { path: 'src/lib/validations/', role: 'Strict Zod schemas for auth, projects, prompts, and WebsiteSchema JSON' },
+  { path: 'src/stores/', role: 'SSR-safe Zustand store for persisted theme, accent, and workspace defaults' },
+  { path: 'supabase/migrations/', role: 'Idempotent PostgreSQL schema with strict Row Level Security policies' },
+];
+
+const apiRoutes = [
+  { route: 'GET /api/health', access: 'Public uptime check (no secrets exposed)' },
+  { route: 'GET / POST /api/projects', access: 'Bearer JWT · list & create projects' },
+  { route: 'GET / PATCH / DELETE /api/projects/:id', access: 'Bearer JWT · scoped project CRUD' },
+  { route: 'POST /api/projects/:id/duplicate', access: 'Bearer JWT · clone project metadata' },
+  { route: 'GET / POST /api/projects/:id/versions', access: 'Bearer JWT · list & save immutable snapshots' },
+  { route: 'POST /api/projects/:id/generate', access: 'Bearer JWT · draft new site via Gemini' },
+  { route: 'POST /api/projects/:id/edit', access: 'Bearer JWT · targeted edit preserving untouched sections' },
+  { route: 'POST /api/projects/:id/versions/:versionId/restore', access: 'Bearer JWT · restore as new snapshot' },
+  { route: 'POST /api/projects/:id/export', access: 'Bearer JWT · stream Vite + React ZIP archive' },
 ];
 
 const dbTables = [
@@ -154,20 +172,20 @@ export function ArchitectureSection() {
   };
 
   return (
-    <section id="architecture" className="scroll-mt-24 py-12 border-b-2 border-sf-border">
+    <section id="architecture" className="scroll-mt-24 py-12 border-b-2 border-bs-border">
       <div className="mb-8">
-        <p className="text-sm font-semibold text-sf-ink-muted">03. Foundation Architecture</p>
-        <h2 className="mt-1 font-display text-3xl font-extrabold text-sf-ink">
-          Codebase, Schema Guardrails & Supabase Prep
+        <p className="text-sm font-semibold text-bs-ink-muted">03. System Architecture</p>
+        <h2 className="mt-1 font-display text-3xl font-extrabold text-bs-ink">
+          Codebase, Schema Validator &amp; Database
         </h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-sf-ink-muted">
-          Inspect the modular folder structure, test the real Zod website validator used for future
-          AI generations, and review the prepared PostgreSQL schema with Row Level Security.
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-bs-ink-muted">
+          Explore the shipped folder layout, protected API routes, live WebsiteSchema validator,
+          and PostgreSQL schema with Row Level Security.
         </p>
       </div>
 
       <Tabs
-        ariaLabel="Foundation architecture panels"
+        ariaLabel="System architecture panels"
         activeId={activeTab}
         onChange={(id) => setActiveTab(id as 'overview' | 'schema' | 'supabase')}
         items={[
@@ -175,30 +193,58 @@ export function ArchitectureSection() {
             id: 'overview',
             label: 'Folder Structure',
             content: (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Runtime & Module Layout</CardTitle>
-                  <CardDescription>
-                    Built on Next.js 16 App Router + React 19 + Tailwind CSS v4 + TypeScript (Route
-                    Handlers ready for Phase 4 AI endpoints).
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="divide-y-2 divide-sf-border border-y-2 border-sf-border">
-                    {folderMap.map((entry) => (
-                      <div
-                        key={entry.path}
-                        className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-                      >
-                        <code className="font-mono text-sm font-semibold text-sf-ink whitespace-nowrap">
-                          {entry.path}
-                        </code>
-                        <span className="text-sm text-sf-ink-muted sm:text-right">{entry.role}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Runtime &amp; Module Layout</CardTitle>
+                    <CardDescription>
+                      Built on Next.js 16 App Router, React 19, Tailwind CSS v4, TypeScript, Zod,
+                      Zustand, Supabase, and JSZip.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="divide-y-2 divide-bs-border border-y-2 border-bs-border">
+                      {folderMap.map((entry) => (
+                        <div
+                          key={entry.path}
+                          className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                        >
+                          <code className="font-mono text-sm font-semibold text-bs-ink whitespace-nowrap">
+                            {entry.path}
+                          </code>
+                          <span className="text-sm text-bs-ink-muted sm:text-right">{entry.role}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>API Route Map</CardTitle>
+                    <CardDescription>
+                      All project endpoints require a verified Supabase Bearer JWT and enforce row-level ownership.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="divide-y-2 divide-bs-border border-y-2 border-bs-border">
+                      {apiRoutes.map((entry) => (
+                        <div
+                          key={entry.route}
+                          className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                        >
+                          <code className="font-mono text-xs sm:text-sm font-semibold text-bs-ink break-all">
+                            {entry.route}
+                          </code>
+                          <span className="text-sm text-bs-ink-muted sm:text-right shrink-0">
+                            {entry.access}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             ),
           },
           {
@@ -292,20 +338,20 @@ export function ArchitectureSection() {
                   {!envStatus.supabaseConfigured ? (
                     <Alert variant="info" title="Missing public environment keys">
                       Set {envStatus.missingClientVars.join(' and ')} to activate live auth and
-                      database persistence in Phase 2/3.
+                      database persistence.
                     </Alert>
                   ) : null}
 
-                  <div className="divide-y-2 divide-sf-border border-y-2 border-sf-border">
+                  <div className="divide-y-2 divide-bs-border border-y-2 border-bs-border">
                     {dbTables.map((table) => (
                       <div
                         key={table.name}
                         className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                       >
-                        <code className="font-mono text-sm font-semibold text-sf-ink">
+                        <code className="font-mono text-sm font-semibold text-bs-ink">
                           public.{table.name}
                         </code>
-                        <span className="text-sm text-sf-ink-muted sm:text-right">
+                        <span className="text-sm text-bs-ink-muted sm:text-right">
                           {table.details}
                         </span>
                       </div>

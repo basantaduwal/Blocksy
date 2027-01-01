@@ -23,7 +23,7 @@ export function LandingPageClient() {
   };
 
   return (
-    <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
+    <div className="min-h-screen bg-bs-canvas text-bs-ink flex flex-col">
       <LandingHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8">
         <HeroSection prompt={prompt} onPromptChange={setPrompt} />

@@ -1008,8 +1008,8 @@ export function ProjectGeneratorWorkspace() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
-        <header className="w-full border-b-2 border-sf-border bg-sf-surface">
+      <div className="min-h-screen bg-bs-canvas text-bs-ink flex flex-col">
+        <header className="w-full border-b-2 border-bs-border bg-bs-surface">
           <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <Link href="/dashboard" aria-label="Blocksy Dashboard" className="shrink-0">
@@ -1017,7 +1017,7 @@ export function ProjectGeneratorWorkspace() {
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-bs-ink-muted hover:text-bs-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Dashboard
@@ -1028,8 +1028,8 @@ export function ProjectGeneratorWorkspace() {
         </header>
         <main className="flex flex-1 items-center justify-center p-6">
           <Card className="w-full max-w-md text-center" padding="lg">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin text-sf-ink" aria-hidden="true" />
-            <p className="mt-3 font-display text-lg font-bold text-sf-ink">Loading editor…</p>
+            <Loader2 className="mx-auto h-6 w-6 animate-spin text-bs-ink" aria-hidden="true" />
+            <p className="mt-3 font-display text-lg font-bold text-bs-ink">Loading editor…</p>
           </Card>
         </main>
       </div>
@@ -1038,8 +1038,8 @@ export function ProjectGeneratorWorkspace() {
 
   if (loadError || !project) {
     return (
-      <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
-        <header className="w-full border-b-2 border-sf-border bg-sf-surface">
+      <div className="min-h-screen bg-bs-canvas text-bs-ink flex flex-col">
+        <header className="w-full border-b-2 border-bs-border bg-bs-surface">
           <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <Link href="/dashboard" aria-label="Blocksy Dashboard" className="shrink-0">
@@ -1047,7 +1047,7 @@ export function ProjectGeneratorWorkspace() {
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-bs-ink-muted hover:text-bs-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Dashboard
@@ -1057,7 +1057,7 @@ export function ProjectGeneratorWorkspace() {
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-3xl flex-1 items-center px-4 py-12 sm:px-6">
-          <Card className="w-full sf-border-thick sf-shadow-lg" padding="lg">
+          <Card className="w-full bs-border-thick bs-shadow-lg" padding="lg">
             <Alert variant="danger" title={loadError ?? 'Project not found.'} />
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/dashboard">
@@ -1074,9 +1074,9 @@ export function ProjectGeneratorWorkspace() {
   }
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-sf-canvas text-sf-ink flex flex-col">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-bs-canvas text-bs-ink flex flex-col">
       {/* Studio Editor Top Bar */}
-      <header className="sticky top-0 z-30 shrink-0 w-full border-b-2 border-sf-border bg-sf-surface">
+      <header className="sticky top-0 z-30 shrink-0 w-full border-b-2 border-bs-border bg-bs-surface">
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Link
@@ -1088,15 +1088,15 @@ export function ProjectGeneratorWorkspace() {
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-sf-ink-muted hover:text-sf-ink whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-bs-ink-muted hover:text-bs-ink whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden md:inline">Dashboard</span>
             </Link>
-            <span aria-hidden="true" className="hidden md:inline text-sf-ink-muted">
+            <span aria-hidden="true" className="hidden md:inline text-bs-ink-muted">
               /
             </span>
-            <h1 className="truncate font-display text-sm sm:text-base font-extrabold text-sf-ink">
+            <h1 className="truncate font-display text-sm sm:text-base font-extrabold text-bs-ink">
               {project.name}
             </h1>
             <Badge variant="neutral" className="hidden xl:inline-flex shrink-0">
@@ -1116,14 +1116,14 @@ export function ProjectGeneratorWorkspace() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Undo / Redo */}
-            <div className="inline-flex items-center rounded-[4px] sf-border bg-sf-canvas p-0.5">
+            <div className="inline-flex items-center rounded-[4px] bs-border bg-bs-canvas p-0.5">
               <button
                 type="button"
                 onClick={handleUndo}
                 disabled={historyPast.length === 0 || aiBusy}
                 aria-label="Undo"
                 title="Undo (Ctrl+Z)"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-bs-ink hover:bg-bs-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Undo2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1133,7 +1133,7 @@ export function ProjectGeneratorWorkspace() {
                 disabled={historyFuture.length === 0 || aiBusy}
                 aria-label="Redo"
                 title="Redo (Ctrl+Shift+Z)"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-sf-ink hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-bs-ink hover:bg-bs-surface-muted disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Redo2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1174,13 +1174,13 @@ export function ProjectGeneratorWorkspace() {
       </header>
 
       {isPreview ? (
-        <div className="shrink-0 border-b-2 border-sf-border bg-sf-warning-surface px-4 py-1.5 text-center text-xs font-semibold text-sf-warning-ink sm:px-6">
+        <div className="shrink-0 border-b-2 border-bs-border bg-bs-warning-surface px-4 py-1.5 text-center text-xs font-semibold text-bs-warning-ink sm:px-6">
           Local preview mode — edit sections, copy, and theme freely in-browser. Sign in with Supabase connected to generate with Gemini and save new versions.
         </div>
       ) : null}
 
       {saveError ? (
-        <div className="shrink-0 border-b-2 border-sf-border bg-sf-danger-surface px-4 py-2 text-xs font-semibold text-sf-danger-ink sm:px-6 flex items-center justify-between gap-4">
+        <div className="shrink-0 border-b-2 border-bs-border bg-bs-danger-surface px-4 py-2 text-xs font-semibold text-bs-danger-ink sm:px-6 flex items-center justify-between gap-4">
           <span>{saveError}</span>
           <button
             type="button"
@@ -1193,7 +1193,7 @@ export function ProjectGeneratorWorkspace() {
       ) : null}
 
       {saveSuccess ? (
-        <div className="shrink-0 border-b-2 border-sf-border bg-sf-mint px-4 py-1.5 text-center text-xs font-bold text-[#171717] sm:px-6">
+        <div className="shrink-0 border-b-2 border-bs-border bg-bs-mint px-4 py-1.5 text-center text-xs font-bold text-[#171717] sm:px-6">
           {saveSuccess}
         </div>
       ) : null}
@@ -1201,12 +1201,12 @@ export function ProjectGeneratorWorkspace() {
       {/* Three-Panel Visual Website Editor */}
       <main className="grid w-full flex-1 min-h-0 grid-cols-1 lg:grid-cols-[290px_1fr_320px]">
         {/* Left Panel: Sections Manager | AI Generate & History */}
-        <aside className="flex min-h-0 flex-col border-b-2 border-sf-border bg-sf-surface lg:border-b-0 lg:border-r-2">
-          <div className="shrink-0 border-b-2 border-sf-border p-3">
+        <aside className="flex min-h-0 flex-col border-b-2 border-bs-border bg-bs-surface lg:border-b-0 lg:border-r-2">
+          <div className="shrink-0 border-b-2 border-bs-border p-3">
             <div
               role="tablist"
               aria-label="Left panel mode"
-              className="grid grid-cols-2 gap-1.5 rounded-[4px] sf-border bg-sf-canvas p-1"
+              className="grid grid-cols-2 gap-1.5 rounded-[4px] bs-border bg-bs-canvas p-1"
             >
               <button
                 role="tab"
@@ -1215,8 +1215,8 @@ export function ProjectGeneratorWorkspace() {
                 onClick={() => setLeftTab('sections')}
                 className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
                   leftTab === 'sections'
-                    ? 'bg-sf-ink text-sf-canvas'
-                    : 'text-sf-ink-muted hover:text-sf-ink'
+                    ? 'bg-bs-ink text-bs-canvas'
+                    : 'text-bs-ink-muted hover:text-bs-ink'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1229,8 +1229,8 @@ export function ProjectGeneratorWorkspace() {
                 onClick={() => setLeftTab('generate')}
                 className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
                   leftTab === 'generate'
-                    ? 'bg-sf-ink text-sf-canvas'
-                    : 'text-sf-ink-muted hover:text-sf-ink'
+                    ? 'bg-bs-ink text-bs-canvas'
+                    : 'text-bs-ink-muted hover:text-bs-ink'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1255,8 +1255,8 @@ export function ProjectGeneratorWorkspace() {
                 />
               ) : (
                 <div className="p-5 text-center space-y-3">
-                  <p className="font-display text-sm font-bold text-sf-ink">No sections yet</p>
-                  <p className="text-xs leading-relaxed text-sf-ink-muted">
+                  <p className="font-display text-sm font-bold text-bs-ink">No sections yet</p>
+                  <p className="text-xs leading-relaxed text-bs-ink-muted">
                     Start from a clean blank template or switch to AI Studio to create a site with AI.
                   </p>
                   <Button
@@ -1275,7 +1275,7 @@ export function ProjectGeneratorWorkspace() {
               <div className="flex flex-col">
                 {/* Targeted Edit vs New Site Mode Switcher */}
                 {draftSchema ? (
-                  <div className="border-b-2 border-sf-border bg-sf-canvas/60 px-4 pt-3 pb-2.5">
+                  <div className="border-b-2 border-bs-border bg-bs-canvas/60 px-4 pt-3 pb-2.5">
                     <div
                       role="group"
                       aria-label="AI Studio mode"
@@ -1287,8 +1287,8 @@ export function ProjectGeneratorWorkspace() {
                         onClick={() => setAiMode('edit')}
                         className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border-2 px-2 py-1 text-[11px] font-bold transition-colors ${
                           aiMode === 'edit'
-                            ? 'border-sf-border bg-sf-accent text-sf-accent-ink'
-                            : 'border-sf-border bg-sf-surface text-sf-ink-muted hover:text-sf-ink'
+                            ? 'border-bs-border bg-bs-accent text-bs-accent-ink'
+                            : 'border-bs-border bg-bs-surface text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <Wand2 className="h-3 w-3" aria-hidden="true" />
@@ -1300,8 +1300,8 @@ export function ProjectGeneratorWorkspace() {
                         onClick={() => setAiMode('generate')}
                         className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border-2 px-2 py-1 text-[11px] font-bold transition-colors ${
                           aiMode === 'generate'
-                            ? 'border-sf-border bg-sf-accent text-sf-accent-ink'
-                            : 'border-sf-border bg-sf-surface text-sf-ink-muted hover:text-sf-ink'
+                            ? 'border-bs-border bg-bs-accent text-bs-accent-ink'
+                            : 'border-bs-border bg-bs-surface text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -1315,17 +1315,17 @@ export function ProjectGeneratorWorkspace() {
                   <form
                     onSubmit={handleApplyAiEdit}
                     noValidate
-                    className="p-4 space-y-3.5 border-b-2 border-sf-border"
+                    className="p-4 space-y-3.5 border-b-2 border-bs-border"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-lavender">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] bs-border bg-bs-lavender">
                         <Wand2 className="h-3.5 w-3.5 text-[#171717]" aria-hidden="true" />
                       </div>
                       <div>
-                        <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
+                        <h2 className="font-display text-sm font-extrabold text-bs-ink leading-tight">
                           Targeted AI Edit
                         </h2>
-                        <p className="text-[11px] text-sf-ink-muted">
+                        <p className="text-[11px] text-bs-ink-muted">
                           Keeps untouched sections intact
                         </p>
                       </div>
@@ -1333,7 +1333,7 @@ export function ProjectGeneratorWorkspace() {
 
                     {/* Edit Scope Picker */}
                     <div className="space-y-1.5">
-                      <span className="text-xs font-bold text-sf-ink">Apply changes to</span>
+                      <span className="text-xs font-bold text-bs-ink">Apply changes to</span>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
@@ -1341,8 +1341,8 @@ export function ProjectGeneratorWorkspace() {
                           onClick={() => setEditScope('site')}
                           className={`cursor-pointer rounded-[4px] border-2 px-2 py-1.5 text-[11px] font-bold transition-colors truncate ${
                             editScope === 'site'
-                              ? 'border-sf-border bg-sf-ink text-sf-canvas'
-                              : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                              ? 'border-bs-border bg-bs-ink text-bs-canvas'
+                              : 'border-bs-border bg-bs-canvas text-bs-ink hover:bg-bs-surface-muted'
                           }`}
                         >
                           Whole site
@@ -1354,8 +1354,8 @@ export function ProjectGeneratorWorkspace() {
                           onClick={() => setEditScope('section')}
                           className={`cursor-pointer rounded-[4px] border-2 px-2 py-1.5 text-[11px] font-bold transition-colors truncate disabled:cursor-not-allowed disabled:opacity-40 ${
                             editScope === 'section'
-                              ? 'border-sf-border bg-sf-ink text-sf-canvas'
-                              : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                              ? 'border-bs-border bg-bs-ink text-bs-canvas'
+                              : 'border-bs-border bg-bs-canvas text-bs-ink hover:bg-bs-surface-muted'
                           }`}
                         >
                           {selectedSection
@@ -1367,10 +1367,10 @@ export function ProjectGeneratorWorkspace() {
 
                     <div className="space-y-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <label htmlFor="ai-edit-instruction" className="text-xs font-bold text-sf-ink">
+                        <label htmlFor="ai-edit-instruction" className="text-xs font-bold text-bs-ink">
                           What should change?
                         </label>
-                        <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
+                        <span className="font-mono text-[10px] tabular-nums text-bs-ink-muted">
                           {editInstruction.trim().length}/1500
                         </span>
                       </div>
@@ -1396,7 +1396,7 @@ export function ProjectGeneratorWorkspace() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-bold text-sf-ink-muted">Quick ideas</p>
+                      <p className="text-[11px] font-bold text-bs-ink-muted">Quick ideas</p>
                       <div className="space-y-1.5">
                         {(editScope === 'section' && selectedSection
                           ? QUICK_SECTION_EDIT_SUGGESTIONS
@@ -1410,7 +1410,7 @@ export function ProjectGeneratorWorkspace() {
                               setEditInstruction(suggestion);
                               setEditInstructionError(null);
                             }}
-                            className="block w-full cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2.5 py-1.5 text-left text-[11px] font-semibold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 leading-snug"
+                            className="block w-full cursor-pointer rounded-[4px] border-2 border-bs-border bg-bs-canvas px-2.5 py-1.5 text-left text-[11px] font-semibold text-bs-ink transition-colors hover:bg-bs-surface-muted disabled:cursor-not-allowed disabled:opacity-50 leading-snug"
                           >
                             {suggestion}
                           </button>
@@ -1447,26 +1447,26 @@ export function ProjectGeneratorWorkspace() {
                   <form
                     onSubmit={handleGenerate}
                     noValidate
-                    className="p-4 space-y-3.5 border-b-2 border-sf-border"
+                    className="p-4 space-y-3.5 border-b-2 border-bs-border"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                        <Sparkles className="h-3.5 w-3.5 text-sf-accent-ink" aria-hidden="true" />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-[4px] bs-border bg-bs-accent">
+                        <Sparkles className="h-3.5 w-3.5 text-bs-accent-ink" aria-hidden="true" />
                       </div>
                       <div>
-                        <h2 className="font-display text-sm font-extrabold text-sf-ink leading-tight">
+                        <h2 className="font-display text-sm font-extrabold text-bs-ink leading-tight">
                           AI Website Generator
                         </h2>
-                        <p className="text-[11px] text-sf-ink-muted">Structured JSON via Gemini</p>
+                        <p className="text-[11px] text-bs-ink-muted">Structured JSON via Gemini</p>
                       </div>
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <label htmlFor="website-prompt" className="text-xs font-bold text-sf-ink">
+                        <label htmlFor="website-prompt" className="text-xs font-bold text-bs-ink">
                           Describe your website
                         </label>
-                        <span className="font-mono text-[10px] tabular-nums text-sf-ink-muted">
+                        <span className="font-mono text-[10px] tabular-nums text-bs-ink-muted">
                           {prompt.trim().length}/2000
                         </span>
                       </div>
@@ -1498,7 +1498,7 @@ export function ProjectGeneratorWorkspace() {
                     />
 
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-bold text-sf-ink-muted">Starter briefs</p>
+                      <p className="text-[11px] font-bold text-bs-ink-muted">Starter briefs</p>
                       <div className="grid grid-cols-2 gap-1.5">
                         {STARTER_GENERATION_PROMPTS.map((starter) => (
                           <button
@@ -1510,7 +1510,7 @@ export function ProjectGeneratorWorkspace() {
                               setPreferredStyle(starter.style);
                               setPromptError(null);
                             }}
-                            className="cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-canvas px-2 py-1.5 text-left text-[11px] font-bold text-sf-ink transition-colors hover:bg-sf-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
+                            className="cursor-pointer rounded-[4px] border-2 border-bs-border bg-bs-canvas px-2 py-1.5 text-left text-[11px] font-bold text-bs-ink transition-colors hover:bg-bs-surface-muted disabled:cursor-not-allowed disabled:opacity-50 truncate"
                           >
                             {starter.label}
                           </button>
@@ -1548,11 +1548,11 @@ export function ProjectGeneratorWorkspace() {
                 {/* Version History & Immutable Restore */}
                 <div className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+                    <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                       <History className="h-3.5 w-3.5" aria-hidden="true" />
                       Versions
                     </h3>
-                    <span className="font-mono text-xs tabular-nums text-sf-ink-muted">
+                    <span className="font-mono text-xs tabular-nums text-bs-ink-muted">
                       {versions.length}
                     </span>
                   </div>
@@ -1567,7 +1567,7 @@ export function ProjectGeneratorWorkspace() {
                   ) : null}
 
                   {pendingVersionSwitchId ? (
-                    <div className="rounded-[4px] border-2 border-sf-border bg-sf-warning-surface p-2.5 text-xs text-sf-warning-ink space-y-2">
+                    <div className="rounded-[4px] border-2 border-bs-border bg-bs-warning-surface p-2.5 text-xs text-bs-warning-ink space-y-2">
                       <p className="font-semibold">
                         You have unsaved edits. Discard them and load the selected version?
                       </p>
@@ -1595,7 +1595,7 @@ export function ProjectGeneratorWorkspace() {
                   ) : null}
 
                   {pendingRestoreVersionId ? (
-                    <div className="rounded-[4px] border-2 border-sf-border bg-sf-warning-surface p-2.5 text-xs text-sf-warning-ink space-y-2">
+                    <div className="rounded-[4px] border-2 border-bs-border bg-bs-warning-surface p-2.5 text-xs text-bs-warning-ink space-y-2">
                       <p className="font-semibold">
                         Discard unsaved edits and restore this version as a new snapshot?
                       </p>
@@ -1623,7 +1623,7 @@ export function ProjectGeneratorWorkspace() {
                   ) : null}
 
                   {versions.length === 0 ? (
-                    <p className="text-xs leading-relaxed text-sf-ink-muted">
+                    <p className="text-xs leading-relaxed text-bs-ink-muted">
                       No saved versions yet. Generate with AI or save your edited template to create v1.
                     </p>
                   ) : (
@@ -1640,8 +1640,8 @@ export function ProjectGeneratorWorkspace() {
                             key={version.id}
                             className={`rounded-[4px] border-2 transition-colors ${
                               selected
-                                ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                                : 'border-sf-border bg-sf-canvas text-sf-ink'
+                                ? 'border-bs-border bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                                : 'border-bs-border bg-bs-canvas text-bs-ink'
                             }`}
                           >
                             <button
@@ -1691,8 +1691,8 @@ export function ProjectGeneratorWorkspace() {
                   )}
 
                   {generations.some((g) => g.status === 'failed') ? (
-                    <div className="pt-2.5 border-t-2 border-sf-border/30 space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-sf-ink-muted">
+                    <div className="pt-2.5 border-t-2 border-bs-border/30 space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-bs-ink-muted">
                         Recent Failed Attempts
                       </p>
                       {generations
@@ -1701,7 +1701,7 @@ export function ProjectGeneratorWorkspace() {
                         .map((failed) => (
                           <div
                             key={failed.id}
-                            className="rounded-[4px] border-2 border-sf-border bg-sf-danger-surface px-2.5 py-2 text-[11px] text-sf-danger-ink"
+                            className="rounded-[4px] border-2 border-bs-border bg-bs-danger-surface px-2.5 py-2 text-[11px] text-bs-danger-ink"
                           >
                             <p className="font-semibold line-clamp-1">{failed.prompt}</p>
                             <p className="mt-0.5 opacity-85 line-clamp-2">
@@ -1718,9 +1718,9 @@ export function ProjectGeneratorWorkspace() {
         </aside>
 
         {/* Center Panel: Interactive Website Canvas / JSON View */}
-        <section className="flex min-h-0 min-w-0 flex-col bg-sf-surface-muted border-b-2 border-sf-border lg:border-b-0">
+        <section className="flex min-h-0 min-w-0 flex-col bg-bs-surface-muted border-b-2 border-bs-border lg:border-b-0">
           {/* Canvas Toolbar */}
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-2 border-sf-border bg-sf-surface px-4 py-2">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-2 border-bs-border bg-bs-surface px-4 py-2">
             <div role="tablist" aria-label="Canvas view" className="inline-flex items-center gap-1.5">
               {(
                 [
@@ -1738,8 +1738,8 @@ export function ProjectGeneratorWorkspace() {
                     onClick={() => setStageTab(id)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border-2 px-2.5 py-1 text-xs font-bold transition-colors ${
                       active
-                        ? 'border-sf-border bg-sf-ink text-sf-canvas'
-                        : 'border-sf-border bg-sf-canvas text-sf-ink hover:bg-sf-surface-muted'
+                        ? 'border-bs-border bg-bs-ink text-bs-canvas'
+                        : 'border-bs-border bg-bs-canvas text-bs-ink hover:bg-bs-surface-muted'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1754,7 +1754,7 @@ export function ProjectGeneratorWorkspace() {
                 <div
                   role="group"
                   aria-label="Preview viewport size"
-                  className="inline-flex rounded-[4px] sf-border bg-sf-canvas p-0.5"
+                  className="inline-flex rounded-[4px] bs-border bg-bs-canvas p-0.5"
                 >
                   {(
                     [
@@ -1773,8 +1773,8 @@ export function ProjectGeneratorWorkspace() {
                         aria-label={label}
                         className={`inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-[2px] transition-colors ${
                           active
-                            ? 'bg-sf-ink text-sf-canvas'
-                            : 'text-sf-ink-muted hover:text-sf-ink'
+                            ? 'bg-bs-ink text-bs-canvas'
+                            : 'text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1820,14 +1820,14 @@ export function ProjectGeneratorWorkspace() {
           <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
             {generating || editing ? (
               <div className="flex h-full min-h-[420px] items-center justify-center">
-                <Card className="w-full max-w-md sf-border-thick sf-shadow-lg text-center" padding="lg">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                    <Loader2 className="h-6 w-6 animate-spin text-sf-accent-ink" aria-hidden="true" />
+                <Card className="w-full max-w-md bs-border-thick bs-shadow-lg text-center" padding="lg">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] bs-border bg-bs-accent">
+                    <Loader2 className="h-6 w-6 animate-spin text-bs-accent-ink" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-display text-xl font-extrabold text-sf-ink">
+                  <h2 className="mt-4 font-display text-xl font-extrabold text-bs-ink">
                     {editing ? EDIT_STEPS[editStepIndex] : GENERATION_STEPS[genStepIndex]}
                   </h2>
-                  <p className="mt-2 text-sm text-sf-ink-muted">
+                  <p className="mt-2 text-sm text-bs-ink-muted">
                     {editing
                       ? 'Applying your instruction while keeping unrelated sections and styling intact.'
                       : 'Building your site layout, copy, and isolated visual theme. This may take a moment.'}
@@ -1836,14 +1836,14 @@ export function ProjectGeneratorWorkspace() {
               </div>
             ) : !draftSchema ? (
               <div className="flex h-full min-h-[420px] items-center justify-center">
-                <Card className="w-full max-w-lg sf-border-thick sf-shadow-lg text-center" padding="lg">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                    <Sparkles className="h-6 w-6 text-sf-accent-ink" aria-hidden="true" />
+                <Card className="w-full max-w-lg bs-border-thick bs-shadow-lg text-center" padding="lg">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] bs-border bg-bs-accent">
+                    <Sparkles className="h-6 w-6 text-bs-accent-ink" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-extrabold text-sf-ink">
+                  <h2 className="mt-4 font-display text-2xl font-extrabold text-bs-ink">
                     Start building your website
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-sf-ink-muted">
+                  <p className="mt-2 text-sm leading-relaxed text-bs-ink-muted">
                     Generate a complete multi-section site with Gemini or start from a clean blank template you can customize section by section.
                   </p>
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -1868,12 +1868,12 @@ export function ProjectGeneratorWorkspace() {
               </div>
             ) : stageTab === 'preview' ? (
               <div className="mx-auto">
-                <div className="rounded-[4px] sf-border sf-shadow-md overflow-hidden bg-white">
-                  <div className="flex items-center justify-between gap-3 border-b-2 border-sf-border bg-sf-surface px-4 py-2 text-xs text-sf-ink-muted">
+                <div className="rounded-[4px] bs-border bs-shadow-md overflow-hidden bg-white">
+                  <div className="flex items-center justify-between gap-3 border-b-2 border-bs-border bg-bs-surface px-4 py-2 text-xs text-bs-ink-muted">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-2.5 w-2.5 rounded-full border border-sf-border bg-sf-secondary" />
-                      <span className="h-2.5 w-2.5 rounded-full border border-sf-border bg-sf-accent" />
-                      <span className="h-2.5 w-2.5 rounded-full border border-sf-border bg-sf-mint" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-bs-border bg-bs-secondary" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-bs-border bg-bs-accent" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-bs-border bg-bs-mint" />
                     </div>
                     <span className="font-mono truncate">
                       {draftSchema.site.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.blocksy.site
@@ -1889,14 +1889,14 @@ export function ProjectGeneratorWorkspace() {
                     />
                   </div>
                 </div>
-                <p className="mt-2.5 text-center text-[11px] font-medium text-sf-ink-muted">
+                <p className="mt-2.5 text-center text-[11px] font-medium text-bs-ink-muted">
                   Click any section on the canvas to inspect and edit it directly.
                 </p>
               </div>
             ) : (
               <div className="mx-auto max-w-4xl">
-                <Card padding="none" className="overflow-hidden sf-shadow-md">
-                  <div className="flex items-center justify-between border-b-2 border-sf-border bg-sf-surface-muted px-4 py-2 text-xs font-mono font-bold text-sf-ink">
+                <Card padding="none" className="overflow-hidden bs-shadow-md">
+                  <div className="flex items-center justify-between border-b-2 border-bs-border bg-bs-surface-muted px-4 py-2 text-xs font-mono font-bold text-bs-ink">
                     <span>website-schema.json</span>
                     <span>v{draftSchema.schemaVersion}</span>
                   </div>
@@ -1910,7 +1910,7 @@ export function ProjectGeneratorWorkspace() {
         </section>
 
         {/* Right Panel: Properties & Theme Inspector */}
-        <aside className="flex min-h-0 flex-col bg-sf-surface lg:border-l-2 border-sf-border">
+        <aside className="flex min-h-0 flex-col bg-bs-surface lg:border-l-2 border-bs-border">
           {draftSchema ? (
             <PropertiesInspector
               schema={draftSchema}
@@ -1930,8 +1930,8 @@ export function ProjectGeneratorWorkspace() {
           ) : (
             <div className="flex h-full min-h-[200px] items-center justify-center p-6 text-center">
               <div className="space-y-2 max-w-[220px]">
-                <p className="font-display text-sm font-bold text-sf-ink">Inspector ready</p>
-                <p className="text-xs leading-relaxed text-sf-ink-muted">
+                <p className="font-display text-sm font-bold text-bs-ink">Inspector ready</p>
+                <p className="text-xs leading-relaxed text-bs-ink-muted">
                   Generate a website or start from a blank template to edit sections, copy, buttons, and theme colors here.
                 </p>
               </div>

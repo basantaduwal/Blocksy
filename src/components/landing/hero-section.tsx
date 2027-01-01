@@ -32,36 +32,36 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
   };
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 border-b-2 border-sf-border">
+    <section className="py-12 sm:py-16 lg:py-20 border-b-2 border-bs-border">
       <div className="grid gap-10 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-center">
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm font-medium text-sf-ink-muted">
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm font-medium text-bs-ink-muted">
             <span>AI Website Builder</span>
             <span aria-hidden="true">·</span>
             <span>Visual Editing &amp; Source Export</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-sf-ink">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-bs-ink">
             From an idea to a website, in seconds.
           </h1>
 
-          <p className="mt-5 max-w-lg text-base sm:text-lg leading-relaxed text-sf-ink-muted">
+          <p className="mt-5 max-w-lg text-base sm:text-lg leading-relaxed text-bs-ink-muted">
             Describe the site you want in plain language. Blocksy builds a structured layout you can
             preview across screens, edit with targeted instructions or direct controls, and export
             as clean React code.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-sf-ink-muted">
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-bs-ink-muted">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span className="h-2.5 w-2.5 border border-sf-border bg-sf-accent" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 border border-bs-border bg-bs-accent" aria-hidden="true" />
               Structured JSON schema
             </span>
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span className="h-2.5 w-2.5 border border-sf-border bg-sf-secondary" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 border border-bs-border bg-bs-secondary" aria-hidden="true" />
               Independent site styling
             </span>
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span className="h-2.5 w-2.5 border border-sf-border bg-sf-mint" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 border border-bs-border bg-bs-mint" aria-hidden="true" />
               Responsive preview
             </span>
           </div>
@@ -72,14 +72,14 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
             id="hero-prompt"
             onSubmit={handleSubmit}
             noValidate
-            className="mr-1.5 sm:mr-0 rounded-[4px] sf-border-thick bg-sf-surface p-5 sm:p-6 sf-shadow-md sm:sf-shadow-lg"
+            className="mr-1.5 sm:mr-0 rounded-[4px] bs-border-thick bg-bs-surface p-5 sm:p-6 bs-shadow-md sm:bs-shadow-lg"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="font-display text-lg font-bold text-sf-ink">Describe your website</p>
+              <p className="font-display text-lg font-bold text-bs-ink">Describe your website</p>
               <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-3 w-3 sf-border bg-sf-secondary" />
-                <span className="h-3 w-3 sf-border bg-sf-accent" />
-                <span className="h-3 w-3 sf-border bg-sf-mint" />
+                <span className="h-3 w-3 bs-border bg-bs-secondary" />
+                <span className="h-3 w-3 bs-border bg-bs-accent" />
+                <span className="h-3 w-3 bs-border bg-bs-mint" />
               </div>
             </div>
 
@@ -104,15 +104,15 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
                     onPromptChange(suggestion);
                     if (error) setError(undefined);
                   }}
-                  className="cursor-pointer rounded-[2px] border-2 border-sf-border bg-sf-surface-muted px-2.5 py-1 text-left text-xs font-semibold text-sf-ink transition-colors hover:bg-sf-lavender"
+                  className="cursor-pointer rounded-[2px] border-2 border-bs-border bg-bs-surface-muted px-2.5 py-1 text-left text-xs font-semibold text-bs-ink transition-colors hover:bg-bs-lavender"
                 >
                   {suggestion}
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-sf-border pt-4">
-              <span className="text-xs text-sf-ink-muted">No credit card required to start.</span>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-bs-border pt-4">
+              <span className="text-xs text-bs-ink-muted">No credit card required to start.</span>
               <Button type="submit" variant="primary" size="lg">
                 Generate Website
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

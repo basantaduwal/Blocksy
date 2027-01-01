@@ -89,17 +89,17 @@ export function Dialog({
             exit={{ opacity: 0, y: 6, scale: 0.985 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              'relative z-10 w-full rounded-[4px] sf-border-thick bg-sf-surface text-sf-ink sf-shadow-lg',
+              'relative z-10 w-full rounded-[4px] bs-border-thick bg-bs-surface text-bs-ink bs-shadow-lg',
               sizeClasses[size]
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b-2 border-sf-border px-6 py-4">
+            <div className="flex items-start justify-between gap-4 border-b-2 border-bs-border px-6 py-4">
               <div>
                 <h2 id={titleId} className="font-display text-xl font-bold leading-snug">
                   {title}
                 </h2>
                 {description ? (
-                  <p id={descriptionId} className="mt-1 text-sm text-sf-ink-muted">
+                  <p id={descriptionId} className="mt-1 text-sm text-bs-ink-muted">
                     {description}
                   </p>
                 ) : null}
@@ -118,7 +118,7 @@ export function Dialog({
             <div className="max-h-[65vh] overflow-y-auto px-6 py-5">{children}</div>
 
             {footer ? (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-sf-border bg-sf-surface-muted px-6 py-4">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-bs-border bg-bs-surface-muted px-6 py-4">
                 {footer}
               </div>
             ) : null}

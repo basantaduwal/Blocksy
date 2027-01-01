@@ -23,10 +23,10 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sf-canvas px-4">
+      <div className="flex min-h-screen items-center justify-center bg-bs-canvas px-4">
         <Card className="w-full max-w-md text-center">
-          <p className="font-display text-lg font-bold text-sf-ink">Checking your session…</p>
-          <p className="mt-1 text-sm text-sf-ink-muted">Please wait a moment.</p>
+          <p className="font-display text-lg font-bold text-bs-ink">Checking your session…</p>
+          <p className="mt-1 text-sm text-bs-ink-muted">Please wait a moment.</p>
         </Card>
       </div>
     );
@@ -43,8 +43,8 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     }
 
     return (
-      <div className="min-h-screen bg-sf-canvas text-sf-ink flex flex-col">
-        <header className="w-full border-b-2 border-sf-border bg-sf-surface">
+      <div className="min-h-screen bg-bs-canvas text-bs-ink flex flex-col">
+        <header className="w-full border-b-2 border-bs-border bg-bs-surface">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
             <Link
               href="/"
@@ -56,7 +56,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3 shrink-0">
               <Link
                 href="/login"
-                className="text-sm font-semibold text-sf-ink-muted hover:text-sf-ink whitespace-nowrap"
+                className="text-sm font-semibold text-bs-ink-muted hover:text-bs-ink whitespace-nowrap"
               >
                 Sign in
               </Link>
@@ -66,14 +66,14 @@ export function AuthGuard({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex flex-1 items-center justify-center px-4 py-12">
-          <Card className="w-full max-w-lg sf-border-thick sf-shadow-lg" padding="lg">
-            <div className="flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-lavender">
-              <Lock className="h-6 w-6 text-sf-ink" aria-hidden="true" />
+          <Card className="w-full max-w-lg bs-border-thick bs-shadow-lg" padding="lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[4px] bs-border bg-bs-lavender">
+              <Lock className="h-6 w-6 text-bs-ink" aria-hidden="true" />
             </div>
-            <h1 className="mt-5 font-display text-2xl font-extrabold text-sf-ink">
+            <h1 className="mt-5 font-display text-2xl font-extrabold text-bs-ink">
               Protected workspace
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-sf-ink-muted">
+            <p className="mt-2 text-sm leading-relaxed text-bs-ink-muted">
               This route requires a verified account session. Connect your Supabase project keys to
               enable sign-in and private project storage.
             </p>

@@ -10,10 +10,10 @@ export interface ExamplesSectionProps {
 
 export function ExamplesSection({ onSelectPrompt }: ExamplesSectionProps) {
   return (
-    <section id="examples" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-sf-border">
+    <section id="examples" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-bs-border">
       <div className="mb-10 max-w-2xl">
-        <p className="text-sm font-semibold text-sf-ink-muted">Example websites</p>
-        <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+        <p className="text-sm font-semibold text-bs-ink-muted">Example websites</p>
+        <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
           Start from a prompt that matches your craft.
         </h2>
       </div>
@@ -26,7 +26,7 @@ export function ExamplesSection({ onSelectPrompt }: ExamplesSectionProps) {
             padding="none"
             className="flex flex-col overflow-hidden"
           >
-            <div className={`aspect-[4/3] w-full border-b-2 border-sf-border overflow-hidden ${template.surfaceClass}`}>
+            <div className={`aspect-[4/3] w-full border-b-2 border-bs-border overflow-hidden ${template.surfaceClass}`}>
               <img
                 src={template.imageSrc}
                 alt={template.imageAlt}
@@ -37,22 +37,22 @@ export function ExamplesSection({ onSelectPrompt }: ExamplesSectionProps) {
 
             <div className="flex flex-1 flex-col justify-between p-5">
               <div>
-                <p className="text-xs font-semibold text-sf-ink-muted">
+                <p className="text-xs font-semibold text-bs-ink-muted">
                   {template.category}
                   <span className="mx-1.5" aria-hidden="true">
                     ·
                   </span>
                   {template.styleLabel}
                 </p>
-                <h3 className="mt-1.5 font-display text-xl font-bold text-sf-ink">
+                <h3 className="mt-1.5 font-display text-xl font-bold text-bs-ink">
                   {template.name}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-sf-ink-muted">
+                <p className="mt-2 text-sm leading-relaxed text-bs-ink-muted">
                   {template.prompt}
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t-2 border-sf-border">
+              <div className="mt-5 pt-4 border-t-2 border-bs-border">
                 <Button
                   variant="surface"
                   size="sm"

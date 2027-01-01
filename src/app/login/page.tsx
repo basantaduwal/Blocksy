@@ -68,7 +68,7 @@ function LoginFormContent() {
       footer={
         <>
           New to Blocksy?{' '}
-          <Link href="/signup" className="font-bold text-sf-ink underline underline-offset-4">
+          <Link href="/signup" className="font-bold text-bs-ink underline underline-offset-4">
             Create an account
           </Link>
         </>
@@ -114,7 +114,7 @@ function LoginFormContent() {
           <div className="text-right">
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-sf-ink-muted underline underline-offset-4 hover:text-sf-ink"
+              className="text-xs font-semibold text-bs-ink-muted underline underline-offset-4 hover:text-bs-ink"
             >
               Forgot password?
             </Link>

@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
       title="Set a new password"
       subtitle="Choose a strong password to secure your Blocksy account."
       footer={
-        <Link href="/login" className="font-bold text-sf-ink underline underline-offset-4">
+        <Link href="/login" className="font-bold text-bs-ink underline underline-offset-4">
           Return to log in
         </Link>
       }

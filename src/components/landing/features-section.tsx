@@ -2,10 +2,10 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/src/components/u
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-sf-border">
+    <section id="features" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-bs-border">
       <div className="mb-10 max-w-2xl">
-        <p className="text-sm font-semibold text-sf-ink-muted">Capabilities</p>
-        <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+        <p className="text-sm font-semibold text-bs-ink-muted">Capabilities</p>
+        <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
           Built for speed without sacrificing control.
         </h2>
       </div>
@@ -15,12 +15,12 @@ export function FeaturesSection() {
         <Card variant="accent" className="lg:col-span-2 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="text-2xl">Structured generation, never fragile code dumps</CardTitle>
-            <CardDescription className="text-sf-accent-ink/85 text-base max-w-xl">
+            <CardDescription className="text-bs-accent-ink/85 text-base max-w-xl">
               Every prompt compiles into a validated JSON schema mapped to reusable React sections.
               Your layout stays predictable, safe, and easy to modify section by section.
             </CardDescription>
           </CardHeader>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3 border-t-2 border-sf-border pt-4 text-sm font-bold text-sf-accent-ink">
+          <div className="mt-6 grid gap-3 sm:grid-cols-3 border-t-2 border-bs-border pt-4 text-sm font-bold text-bs-accent-ink">
             <span>12 section types</span>
             <span>Zod validated output</span>
             <span>Zero arbitrary scripts</span>
@@ -30,7 +30,7 @@ export function FeaturesSection() {
         <Card variant="lavender" className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle>Targeted AI edits</CardTitle>
-            <CardDescription className="text-sf-lavender-ink/85">
+            <CardDescription className="text-bs-lavender-ink/85">
               Update one headline, swap a background, or add an FAQ without rewriting unrelated
               sections of your site.
             </CardDescription>
@@ -40,7 +40,7 @@ export function FeaturesSection() {
         <Card variant="mint" className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle>Direct properties inspector</CardTitle>
-            <CardDescription className="text-sf-mint-ink/85">
+            <CardDescription className="text-bs-mint-ink/85">
               Adjust alignment, typography, buttons, and spacing directly whenever you want exact
               manual control.
             </CardDescription>
@@ -55,7 +55,7 @@ export function FeaturesSection() {
               iterations at any time and export clean source packages ready to host anywhere.
             </CardDescription>
           </CardHeader>
-          <div className="mt-6 flex flex-wrap gap-6 border-t-2 border-sf-border pt-4 text-sm font-semibold text-sf-ink-muted">
+          <div className="mt-6 flex flex-wrap gap-6 border-t-2 border-bs-border pt-4 text-sm font-semibold text-bs-ink-muted">
             <span>Responsive desktop / tablet / mobile preview</span>
             <span>React + Tailwind output</span>
           </div>

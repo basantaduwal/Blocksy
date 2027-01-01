@@ -293,7 +293,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div>
-        <div className="flex h-16 items-center justify-between border-b-2 border-sf-border px-5">
+        <div className="flex h-16 items-center justify-between border-b-2 border-bs-border px-5">
           <Link
             href="/"
             className="inline-flex items-center shrink-0 rounded-[4px]"
@@ -304,7 +304,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-sf-ink hover:bg-sf-surface-muted lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-bs-ink hover:bg-bs-surface-muted lg:hidden"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -320,8 +320,8 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
             }}
             className={`flex w-full cursor-pointer items-center justify-between rounded-[4px] border-2 px-3 py-2 text-sm font-bold transition-colors ${
               activeNav === 'projects'
-                ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                : 'border-transparent text-sf-ink-muted hover:bg-sf-surface-muted hover:text-sf-ink'
+                ? 'border-bs-border bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                : 'border-transparent text-bs-ink-muted hover:bg-bs-surface-muted hover:text-bs-ink'
             }`}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -339,26 +339,26 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
             }}
             className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] border-2 px-3 py-2 text-sm font-bold transition-colors ${
               activeNav === 'settings'
-                ? 'border-sf-border bg-sf-accent text-sf-accent-ink sf-shadow-sm'
-                : 'border-transparent text-sf-ink-muted hover:bg-sf-surface-muted hover:text-sf-ink'
+                ? 'border-bs-border bg-bs-accent text-bs-accent-ink bs-shadow-sm'
+                : 'border-transparent text-bs-ink-muted hover:bg-bs-surface-muted hover:text-bs-ink'
             }`}
           >
             <Settings className="h-4 w-4" aria-hidden="true" />
             Settings
           </button>
 
-          <div className="my-3 border-t-2 border-sf-border/40" />
+          <div className="my-3 border-t-2 border-bs-border/40" />
 
           <Link
             href="/pricing"
-            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-semibold text-sf-ink-muted transition-colors hover:bg-sf-surface-muted hover:text-sf-ink"
+            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-semibold text-bs-ink-muted transition-colors hover:bg-bs-surface-muted hover:text-bs-ink"
           >
             <Tag className="h-4 w-4" aria-hidden="true" />
             Pricing
           </Link>
           <Link
             href="/design-system"
-            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-semibold text-sf-ink-muted transition-colors hover:bg-sf-surface-muted hover:text-sf-ink"
+            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-semibold text-bs-ink-muted transition-colors hover:bg-bs-surface-muted hover:text-bs-ink"
           >
             <Palette className="h-4 w-4" aria-hidden="true" />
             Design System
@@ -366,16 +366,16 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
         </nav>
       </div>
 
-      <div className="border-t-2 border-sf-border p-4 space-y-3">
+      <div className="border-t-2 border-bs-border p-4 space-y-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-sf-ink">
+          <p className="truncate text-sm font-bold text-bs-ink">
             {isPreview
               ? 'Local Preview'
               : typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name
                 ? user.user_metadata.full_name
                 : 'Blocksy Creator'}
           </p>
-          <p className="truncate text-xs text-sf-ink-muted">
+          <p className="truncate text-xs text-bs-ink-muted">
             {isPreview ? 'Sample workspace data' : user?.email}
           </p>
         </div>
@@ -388,9 +388,9 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
   );
 
   return (
-    <div className="flex min-h-screen bg-sf-canvas text-sf-ink">
+    <div className="flex min-h-screen bg-bs-canvas text-bs-ink">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block lg:w-60 lg:shrink-0 border-r-2 border-sf-border bg-sf-surface sticky top-0 h-screen">
+      <aside className="hidden lg:block lg:w-60 lg:shrink-0 border-r-2 border-bs-border bg-bs-surface sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
@@ -402,7 +402,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-64 border-r-2 border-sf-border bg-sf-surface">
+          <aside className="relative z-10 h-full w-64 border-r-2 border-bs-border bg-bs-surface">
             {sidebarContent}
           </aside>
         </div>
@@ -410,7 +410,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-2 border-sf-border bg-sf-surface px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-2 border-bs-border bg-bs-surface px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="surface"
@@ -421,9 +421,9 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <p className="truncate font-display text-sm font-bold text-sf-ink-muted">
+            <p className="truncate font-display text-sm font-bold text-bs-ink-muted">
               Workspace <span aria-hidden="true" className="mx-1.5">/</span>
-              <span className="text-sf-ink">
+              <span className="text-bs-ink">
                 {activeNav === 'projects' ? 'Projects' : 'Settings'}
               </span>
             </p>
@@ -452,11 +452,11 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
 
           {activeNav === 'settings' ? (
             <>
-              <div className="border-b-2 border-sf-border pb-5">
-                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+              <div className="border-b-2 border-bs-border pb-5">
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
                   Settings
                 </h1>
-                <p className="mt-1 text-sm text-sf-ink-muted">
+                <p className="mt-1 text-sm text-bs-ink-muted">
                   Manage your account profile and workspace preferences.
                 </p>
               </div>
@@ -469,32 +469,32 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
           ) : (
             <>
               {/* Heading Row + Summary Strip */}
-              <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-sf-border pb-5">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-bs-border pb-5">
                 <div>
-                  <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+                  <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
                     Your websites
                   </h1>
-                  <p className="mt-1 text-sm text-sf-ink-muted">
+                  <p className="mt-1 text-sm text-bs-ink-muted">
                     Create, organize, and manage your Blocksy projects before editing and export.
                   </p>
                 </div>
 
                 <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                   <div className="flex items-baseline gap-2">
-                    <dt className="text-sf-ink-muted">Total</dt>
-                    <dd className="font-mono text-base font-bold tabular-nums text-sf-ink">
+                    <dt className="text-bs-ink-muted">Total</dt>
+                    <dd className="font-mono text-base font-bold tabular-nums text-bs-ink">
                       {counts.all}
                     </dd>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <dt className="text-sf-ink-muted">Published</dt>
-                    <dd className="font-mono text-base font-bold tabular-nums text-sf-ink">
+                    <dt className="text-bs-ink-muted">Published</dt>
+                    <dd className="font-mono text-base font-bold tabular-nums text-bs-ink">
                       {counts.published}
                     </dd>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <dt className="text-sf-ink-muted">Drafts</dt>
-                    <dd className="font-mono text-base font-bold tabular-nums text-sf-ink">
+                    <dt className="text-bs-ink-muted">Drafts</dt>
+                    <dd className="font-mono text-base font-bold tabular-nums text-bs-ink">
                       {counts.draft}
                     </dd>
                   </div>
@@ -528,7 +528,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                     </label>
                     <div className="relative">
                       <Search
-                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sf-ink-muted"
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-bs-ink-muted"
                         aria-hidden="true"
                       />
                       <Input
@@ -558,7 +558,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                     <div
                       role="group"
                       aria-label="Project layout view"
-                      className="inline-flex rounded-[4px] sf-border bg-sf-surface p-0.5 sf-shadow-sm"
+                      className="inline-flex rounded-[4px] bs-border bg-bs-surface p-0.5 bs-shadow-sm"
                     >
                       <button
                         type="button"
@@ -567,8 +567,8 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                         aria-label="Grid view"
                         className={`inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded-[2px] transition-colors ${
                           viewMode === 'grid'
-                            ? 'bg-sf-ink text-sf-canvas'
-                            : 'text-sf-ink-muted hover:text-sf-ink'
+                            ? 'bg-bs-ink text-bs-canvas'
+                            : 'text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <LayoutGrid className="h-4 w-4" aria-hidden="true" />
@@ -580,8 +580,8 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                         aria-label="List view"
                         className={`inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded-[2px] transition-colors ${
                           viewMode === 'list'
-                            ? 'bg-sf-ink text-sf-canvas'
-                            : 'text-sf-ink-muted hover:text-sf-ink'
+                            ? 'bg-bs-ink text-bs-canvas'
+                            : 'text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <List className="h-4 w-4" aria-hidden="true" />
@@ -607,8 +607,8 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                         aria-pressed={active}
                         className={`inline-flex cursor-pointer items-center gap-2 rounded-[4px] border-2 px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                           active
-                            ? 'border-sf-border bg-sf-ink text-sf-canvas'
-                            : 'border-sf-border bg-sf-surface text-sf-ink hover:bg-sf-surface-muted'
+                            ? 'border-bs-border bg-bs-ink text-bs-canvas'
+                            : 'border-bs-border bg-bs-surface text-bs-ink hover:bg-bs-surface-muted'
                         }`}
                       >
                         {tab.label}
@@ -624,11 +624,11 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
                   {[0, 1, 2].map((idx) => (
                     <Card key={idx} padding="none" className="overflow-hidden">
-                      <div className="aspect-[16/10] w-full animate-pulse border-b-2 border-sf-border bg-sf-surface-muted" />
+                      <div className="aspect-[16/10] w-full animate-pulse border-b-2 border-bs-border bg-bs-surface-muted" />
                       <div className="space-y-3 p-5">
-                        <div className="h-3 w-24 animate-pulse bg-sf-surface-muted" />
-                        <div className="h-5 w-3/4 animate-pulse bg-sf-surface-muted" />
-                        <div className="h-4 w-full animate-pulse bg-sf-surface-muted" />
+                        <div className="h-3 w-24 animate-pulse bg-bs-surface-muted" />
+                        <div className="h-5 w-3/4 animate-pulse bg-bs-surface-muted" />
+                        <div className="h-4 w-full animate-pulse bg-bs-surface-muted" />
                       </div>
                     </Card>
                   ))}
@@ -646,13 +646,13 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                 </Alert>
               ) : visibleProjects.length === 0 ? (
                 <Card variant="muted" padding="lg" className="text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] sf-border bg-sf-accent">
-                    <FolderKanban className="h-6 w-6 text-sf-accent-ink" aria-hidden="true" />
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[4px] bs-border bg-bs-accent">
+                    <FolderKanban className="h-6 w-6 text-bs-accent-ink" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-extrabold text-sf-ink">
+                  <h2 className="mt-4 font-display text-2xl font-extrabold text-bs-ink">
                     {hasActiveFilters ? 'No matching projects' : 'Create your first website'}
                   </h2>
-                  <p className="mx-auto mt-2 max-w-md text-sm text-sf-ink-muted">
+                  <p className="mx-auto mt-2 max-w-md text-sm text-bs-ink-muted">
                     {hasActiveFilters
                       ? 'Try adjusting your search query or switching back to all project statuses.'
                       : 'Start a new project to organize your website brief, versions, and future AI generations.'}
@@ -698,7 +698,7 @@ export function DashboardWorkspace({ mode, onExitPreview }: DashboardWorkspacePr
                   <div className="overflow-x-auto">
                     <table data-testid="projects-table" className="w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b-2 border-sf-border bg-sf-surface-muted text-xs font-bold text-sf-ink">
+                        <tr className="border-b-2 border-bs-border bg-bs-surface-muted text-xs font-bold text-bs-ink">
                           <th scope="col" className="px-4 py-3">
                             Project
                           </th>

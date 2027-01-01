@@ -12,11 +12,11 @@ export function FaqSection() {
     <section id="faq" className="scroll-mt-20 py-12 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="text-sm font-semibold text-sf-ink-muted">FAQ</p>
-          <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+          <p className="text-sm font-semibold text-bs-ink-muted">FAQ</p>
+          <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
             Common questions
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-sf-ink-muted">
+          <p className="mt-3 text-sm leading-relaxed text-bs-ink-muted">
             Straight answers about how Blocksy builds, styles, protects, and exports your websites.
           </p>
         </div>
@@ -28,14 +28,14 @@ export function FaqSection() {
             return (
               <div
                 key={item.id}
-                className="rounded-[4px] sf-border bg-sf-surface sf-shadow-sm overflow-hidden"
+                className="rounded-[4px] bs-border bg-bs-surface bs-shadow-sm overflow-hidden"
               >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-display text-base font-bold text-sf-ink hover:bg-sf-surface-muted transition-colors"
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-display text-base font-bold text-bs-ink hover:bg-bs-surface-muted transition-colors"
                 >
                   <span>{item.question}</span>
                   <ChevronDown
@@ -49,7 +49,7 @@ export function FaqSection() {
                 {isOpen ? (
                   <div
                     id={panelId}
-                    className="border-t-2 border-sf-border bg-sf-surface px-5 py-4 text-sm leading-relaxed text-sf-ink-muted"
+                    className="border-t-2 border-bs-border bg-bs-surface px-5 py-4 text-sm leading-relaxed text-bs-ink-muted"
                   >
                     {item.answer}
                   </div>

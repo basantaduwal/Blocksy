@@ -88,14 +88,14 @@ function ColorField({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-bold text-sf-ink">
+        <label htmlFor={id} className="text-xs font-bold text-bs-ink">
           {label}
         </label>
         {onReset && value ? (
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-sf-ink-muted hover:text-sf-ink"
+            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-bs-ink-muted hover:text-bs-ink"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Inherit
@@ -108,7 +108,7 @@ function ColorField({
           aria-label={`${label} color picker`}
           value={pickerValue}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-10 shrink-0 cursor-pointer rounded-[4px] border-2 border-sf-border bg-sf-surface p-0.5"
+          className="h-9 w-10 shrink-0 cursor-pointer rounded-[4px] border-2 border-bs-border bg-bs-surface p-0.5"
         />
         <Input
           id={id}
@@ -139,12 +139,12 @@ function ButtonEditor({
 }) {
   if (!button) {
     return (
-      <div className="flex items-center justify-between rounded-[4px] border-2 border-dashed border-sf-border/50 px-3 py-2">
-        <span className="text-xs font-semibold text-sf-ink-muted">{title}</span>
+      <div className="flex items-center justify-between rounded-[4px] border-2 border-dashed border-bs-border/50 px-3 py-2">
+        <span className="text-xs font-semibold text-bs-ink-muted">{title}</span>
         <button
           type="button"
           onClick={onAdd}
-          className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-sf-ink hover:underline"
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-bs-ink hover:underline"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add
@@ -154,14 +154,14 @@ function ButtonEditor({
   }
 
   return (
-    <div className="rounded-[4px] sf-border bg-sf-canvas p-3 space-y-2.5">
+    <div className="rounded-[4px] bs-border bg-bs-canvas p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-extrabold text-sf-ink">{title}</span>
+        <span className="text-xs font-extrabold text-bs-ink">{title}</span>
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${title}`}
-          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-sf-ink-muted hover:text-sf-danger"
+          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-bs-ink-muted hover:text-bs-danger"
         >
           <Trash2 className="h-3 w-3" aria-hidden="true" />
           Remove
@@ -214,13 +214,13 @@ export function PropertiesInspector({
   const items = selectedSection?.content.items ?? [];
 
   return (
-    <div className="flex h-full flex-col bg-sf-surface">
+    <div className="flex h-full flex-col bg-bs-surface">
       {/* Mode Switcher */}
-      <div className="border-b-2 border-sf-border p-3">
+      <div className="border-b-2 border-bs-border p-3">
         <div
           role="tablist"
           aria-label="Inspector mode"
-          className="grid grid-cols-2 gap-1.5 rounded-[4px] sf-border bg-sf-canvas p-1"
+          className="grid grid-cols-2 gap-1.5 rounded-[4px] bs-border bg-bs-canvas p-1"
         >
           <button
             role="tab"
@@ -229,8 +229,8 @@ export function PropertiesInspector({
             onClick={() => onModeChange('section')}
             className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
               mode === 'section'
-                ? 'bg-sf-ink text-sf-canvas'
-                : 'text-sf-ink-muted hover:text-sf-ink'
+                ? 'bg-bs-ink text-bs-canvas'
+                : 'text-bs-ink-muted hover:text-bs-ink'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -243,8 +243,8 @@ export function PropertiesInspector({
             onClick={() => onModeChange('theme')}
             className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
               mode === 'theme'
-                ? 'bg-sf-ink text-sf-canvas'
-                : 'text-sf-ink-muted hover:text-sf-ink'
+                ? 'bg-bs-ink text-bs-canvas'
+                : 'text-bs-ink-muted hover:text-bs-ink'
             }`}
           >
             <Palette className="h-3.5 w-3.5" aria-hidden="true" />
@@ -257,8 +257,8 @@ export function PropertiesInspector({
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
         {mode === 'theme' ? (
           <>
-            <div className="space-y-3 border-b-2 border-sf-border/30 pb-5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+            <div className="space-y-3 border-b-2 border-bs-border/30 pb-5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                 Site Details
               </h2>
               <Input
@@ -298,8 +298,8 @@ export function PropertiesInspector({
               />
             </div>
 
-            <div className="space-y-3 border-b-2 border-sf-border/30 pb-5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+            <div className="space-y-3 border-b-2 border-bs-border/30 pb-5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                 Visual Style
               </h2>
               <Select
@@ -349,7 +349,7 @@ export function PropertiesInspector({
             </div>
 
             <div className="space-y-3">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                 Palette
               </h2>
               <ColorField
@@ -377,20 +377,20 @@ export function PropertiesInspector({
           </>
         ) : !selectedSection ? (
           <div className="py-10 text-center space-y-2">
-            <p className="font-display text-sm font-bold text-sf-ink">No section selected</p>
-            <p className="text-xs text-sf-ink-muted">
+            <p className="font-display text-sm font-bold text-bs-ink">No section selected</p>
+            <p className="text-xs text-bs-ink-muted">
               Click any section in the left list or directly on the preview canvas to edit it.
             </p>
           </div>
         ) : (
           <>
             {/* Section Identity & Layout */}
-            <div className="space-y-3 border-b-2 border-sf-border/30 pb-5">
+            <div className="space-y-3 border-b-2 border-bs-border/30 pb-5">
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="accent">
                   {formatSectionTypeLabel(selectedSection.type)}
                 </Badge>
-                <span className="font-mono text-[11px] text-sf-ink-muted truncate">
+                <span className="font-mono text-[11px] text-bs-ink-muted truncate">
                   #{selectedSection.id}
                 </span>
               </div>
@@ -410,11 +410,11 @@ export function PropertiesInspector({
 
               {/* Alignment */}
               <div className="space-y-1">
-                <span className="text-xs font-bold text-sf-ink">Alignment</span>
+                <span className="text-xs font-bold text-bs-ink">Alignment</span>
                 <div
                   role="group"
                   aria-label="Section text alignment"
-                  className="grid grid-cols-3 gap-1 rounded-[4px] sf-border bg-sf-canvas p-0.5"
+                  className="grid grid-cols-3 gap-1 rounded-[4px] bs-border bg-bs-canvas p-0.5"
                 >
                   {(
                     [
@@ -438,8 +438,8 @@ export function PropertiesInspector({
                         }
                         className={`inline-flex h-8 cursor-pointer items-center justify-center rounded-[3px] transition-colors ${
                           active
-                            ? 'bg-sf-ink text-sf-canvas'
-                            : 'text-sf-ink-muted hover:text-sf-ink'
+                            ? 'bg-bs-ink text-bs-canvas'
+                            : 'text-bs-ink-muted hover:text-bs-ink'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -470,8 +470,8 @@ export function PropertiesInspector({
             </div>
 
             {/* Content Fields */}
-            <div className="space-y-3 border-b-2 border-sf-border/30 pb-5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+            <div className="space-y-3 border-b-2 border-bs-border/30 pb-5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                 Copy
               </h2>
               <Input
@@ -528,8 +528,8 @@ export function PropertiesInspector({
             </div>
 
             {/* Buttons */}
-            <div className="space-y-3 border-b-2 border-sf-border/30 pb-5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+            <div className="space-y-3 border-b-2 border-bs-border/30 pb-5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                 Buttons
               </h2>
               <ButtonEditor
@@ -565,7 +565,7 @@ export function PropertiesInspector({
             {/* Repeating Items Editor */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-sf-ink-muted">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-bs-ink-muted">
                   Items ({items.length})
                 </h2>
                 <Button
@@ -582,7 +582,7 @@ export function PropertiesInspector({
               </div>
 
               {items.length === 0 ? (
-                <p className="text-xs text-sf-ink-muted">
+                <p className="text-xs text-bs-ink-muted">
                   Add cards, links, pricing tiers, quotes, or FAQ entries to this section.
                 </p>
               ) : (
@@ -590,10 +590,10 @@ export function PropertiesInspector({
                   {items.map((item, idx) => (
                     <div
                       key={`${selectedSection.id}-item-edit-${idx}`}
-                      className="rounded-[4px] sf-border bg-sf-canvas p-3 space-y-2"
+                      className="rounded-[4px] bs-border bg-bs-canvas p-3 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-sf-ink-muted">
+                        <span className="font-mono text-[11px] font-bold text-bs-ink-muted">
                           #{idx + 1}
                         </span>
                         <div className="flex items-center gap-0.5">
@@ -602,7 +602,7 @@ export function PropertiesInspector({
                             disabled={idx === 0}
                             onClick={() => onMoveItem(selectedSection.id, idx, 'up')}
                             aria-label={`Move item ${idx + 1} up`}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-sf-surface-muted disabled:opacity-30"
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-bs-surface-muted disabled:opacity-30"
                           >
                             <ArrowUp className="h-3 w-3" aria-hidden="true" />
                           </button>
@@ -611,7 +611,7 @@ export function PropertiesInspector({
                             disabled={idx === items.length - 1}
                             onClick={() => onMoveItem(selectedSection.id, idx, 'down')}
                             aria-label={`Move item ${idx + 1} down`}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-sf-surface-muted disabled:opacity-30"
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-bs-surface-muted disabled:opacity-30"
                           >
                             <ArrowDown className="h-3 w-3" aria-hidden="true" />
                           </button>
@@ -619,7 +619,7 @@ export function PropertiesInspector({
                             type="button"
                             onClick={() => onRemoveItem(selectedSection.id, idx)}
                             aria-label={`Remove item ${idx + 1}`}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-sf-surface-muted text-sf-ink-muted hover:text-sf-danger"
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] hover:bg-bs-surface-muted text-bs-ink-muted hover:text-bs-danger"
                           >
                             <Trash2 className="h-3 w-3" aria-hidden="true" />
                           </button>

@@ -11,7 +11,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/src/lib/utils/cn';
 
 const fieldBaseClasses =
-  'w-full rounded-[4px] sf-border bg-sf-surface px-3.5 py-2.5 text-sm text-sf-ink placeholder:text-sf-ink-subtle transition-shadow duration-150 focus:outline-none focus:shadow-[3px_3px_0_0_var(--sf-border)] disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-[4px] bs-border bg-bs-surface px-3.5 py-2.5 text-sm text-bs-ink placeholder:text-bs-ink-subtle transition-shadow duration-150 focus:outline-none focus:shadow-[3px_3px_0_0_var(--bs-border)] disabled:cursor-not-allowed disabled:opacity-60';
 
 interface FieldWrapperProps {
   id: string;
@@ -35,10 +35,10 @@ function FieldWrapper({
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label ? (
-        <label htmlFor={id} className="text-sm font-semibold text-sf-ink">
+        <label htmlFor={id} className="text-sm font-semibold text-bs-ink">
           {label}
           {required ? (
-            <span className="ml-1 text-sf-danger" aria-hidden="true">
+            <span className="ml-1 text-bs-danger" aria-hidden="true">
               *
             </span>
           ) : null}
@@ -46,11 +46,11 @@ function FieldWrapper({
       ) : null}
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-sf-danger">
+        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-bs-danger">
           {error}
         </p>
       ) : helperText ? (
-        <p id={`${id}-help`} className="text-xs text-sf-ink-muted">
+        <p id={`${id}-help`} className="text-xs text-bs-ink-muted">
           {helperText}
         </p>
       ) : null}
@@ -95,7 +95,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         fieldBaseClasses,
         'min-h-11',
         Boolean(endAdornment) && 'pr-12',
-        error && 'border-sf-danger focus:shadow-[3px_3px_0_0_var(--sf-danger)]',
+        error && 'border-bs-danger focus:shadow-[3px_3px_0_0_var(--bs-danger)]',
         className
       )}
       {...props}
@@ -159,7 +159,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         className={cn(
           fieldBaseClasses,
           'resize-y leading-relaxed',
-          error && 'border-sf-danger focus:shadow-[3px_3px_0_0_var(--sf-danger)]',
+          error && 'border-bs-danger focus:shadow-[3px_3px_0_0_var(--bs-danger)]',
           className
         )}
         {...props}
@@ -208,7 +208,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           className={cn(
             fieldBaseClasses,
             'min-h-11 appearance-none pr-10 font-medium',
-            error && 'border-sf-danger',
+            error && 'border-bs-danger',
             className
           )}
           {...props}
@@ -220,7 +220,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           ))}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sf-ink"
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bs-ink"
           aria-hidden="true"
         />
       </div>

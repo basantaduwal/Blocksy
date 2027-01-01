@@ -10,11 +10,11 @@ export function PricingSection() {
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
 
   return (
-    <section id="pricing" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-sf-border">
+    <section id="pricing" className="scroll-mt-20 py-12 sm:py-16 border-b-2 border-bs-border">
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl">
-          <p className="text-sm font-semibold text-sf-ink-muted">Pricing</p>
-          <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-sf-ink">
+          <p className="text-sm font-semibold text-bs-ink-muted">Pricing</p>
+          <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-bs-ink">
             Clear plans with concrete limits.
           </h2>
         </div>
@@ -22,7 +22,7 @@ export function PricingSection() {
         <div
           role="group"
           aria-label="Billing cycle"
-          className="inline-flex items-center gap-1 rounded-[4px] sf-border bg-sf-surface p-1 sf-shadow-sm shrink-0 self-start"
+          className="inline-flex items-center gap-1 rounded-[4px] bs-border bg-bs-surface p-1 bs-shadow-sm shrink-0 self-start"
         >
           <button
             type="button"
@@ -31,8 +31,8 @@ export function PricingSection() {
             className={cn(
               'min-h-9 cursor-pointer rounded-[2px] px-4 py-1.5 text-xs font-bold transition-colors whitespace-nowrap',
               billing === 'monthly'
-                ? 'bg-sf-ink text-sf-surface'
-                : 'text-sf-ink-muted hover:bg-sf-surface-muted hover:text-sf-ink'
+                ? 'bg-bs-ink text-bs-surface'
+                : 'text-bs-ink-muted hover:bg-bs-surface-muted hover:text-bs-ink'
             )}
           >
             Monthly
@@ -44,8 +44,8 @@ export function PricingSection() {
             className={cn(
               'min-h-9 cursor-pointer rounded-[2px] px-4 py-1.5 text-xs font-bold transition-colors whitespace-nowrap',
               billing === 'annual'
-                ? 'bg-sf-ink text-sf-surface'
-                : 'text-sf-ink-muted hover:bg-sf-surface-muted hover:text-sf-ink'
+                ? 'bg-bs-ink text-bs-surface'
+                : 'text-bs-ink-muted hover:bg-bs-surface-muted hover:text-bs-ink'
             )}
           >
             Annual (save 20%)
@@ -63,8 +63,8 @@ export function PricingSection() {
               key={tier.id}
               variant="default"
               className={cn(
-                'flex flex-col justify-between text-sf-ink',
-                tier.featured ? 'sf-border-thick sf-shadow-lg' : 'sf-shadow-md',
+                'flex flex-col justify-between text-bs-ink',
+                tier.featured ? 'bs-border-thick bs-shadow-lg' : 'bs-shadow-md',
                 tier.cardClass,
                 isAccent && 'text-[#171717]'
               )}
@@ -79,20 +79,20 @@ export function PricingSection() {
                 <p
                   className={cn(
                     'mt-1 text-sm',
-                    isAccent ? 'text-[#171717]/80' : 'text-sf-ink-muted'
+                    isAccent ? 'text-[#171717]/80' : 'text-bs-ink-muted'
                   )}
                 >
                   {tier.audience}
                 </p>
 
-                <div className="mt-5 flex items-baseline gap-1.5 border-y-2 border-sf-border py-4">
+                <div className="mt-5 flex items-baseline gap-1.5 border-y-2 border-bs-border py-4">
                   <span className="font-display text-4xl font-extrabold tabular-nums">
                     ${price}
                   </span>
                   <span
                     className={cn(
                       'text-sm font-medium',
-                      isAccent ? 'text-[#171717]/75' : 'text-sf-ink-muted'
+                      isAccent ? 'text-[#171717]/75' : 'text-bs-ink-muted'
                     )}
                   >
                     / month
@@ -104,7 +104,7 @@ export function PricingSection() {
                     <div key={limit.label} className="flex items-baseline justify-between gap-3">
                       <dt
                         className={cn(
-                          isAccent ? 'text-[#171717]/80' : 'text-sf-ink-muted'
+                          isAccent ? 'text-[#171717]/80' : 'text-bs-ink-muted'
                         )}
                       >
                         {limit.label}
