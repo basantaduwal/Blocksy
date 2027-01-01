@@ -53,10 +53,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
-        <PageLoader />
-        <SmoothScrollProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </SmoothScrollProvider>
+        <PageLoader>
+          <SmoothScrollProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </SmoothScrollProvider>
+        </PageLoader>
       </body>
     </html>
   );

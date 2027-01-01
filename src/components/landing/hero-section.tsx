@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '@/src/components/auth/auth-provider';
 import { BlocksyLogo } from '@/src/components/ui';
+import { usePageLoader } from '@/src/components/ui/page-loader';
 import { promptInputSchema } from '@/src/lib/validations/website';
 import { cn } from '@/src/lib/utils/cn';
 import { BLOCK_EASE, BLOCK_SPRING } from './motion-primitives';
@@ -58,6 +59,7 @@ const QUICK_PROMPTS = [
 export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
+  const { isLoaded } = usePageLoader();
   const [error, setError] = useState<string | undefined>();
   const [shakeKey, setShakeKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -141,7 +143,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
         {/* Eyebrow badge */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           transition={{ duration: 0.3, ease: BLOCK_EASE }}
           className="mb-5 sm:mb-6"
         >
@@ -155,7 +157,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
         <h1 className="font-display text-[2.65rem] sm:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-bs-ink text-balance">
           <motion.span
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.34, ease: BLOCK_EASE }}
             className="block"
           >
@@ -163,14 +165,18 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
           </motion.span>
           <motion.span
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.34, delay: 0.06, ease: BLOCK_EASE }}
             className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2"
           >
             <span>Built into real</span>
             <motion.span
               initial={{ opacity: 0, scale: 0.86, rotate: -3.5, y: 6 }}
-              animate={{ opacity: 1, scale: 1, rotate: -0.8, y: 0 }}
+              animate={
+                isLoaded
+                  ? { opacity: 1, scale: 1, rotate: -0.8, y: 0 }
+                  : { opacity: 0, scale: 0.86, rotate: -3.5, y: 6 }
+              }
               transition={{ ...BLOCK_SPRING, delay: 0.14 }}
               whileHover={{ rotate: 0.6, scale: 1.03 }}
               className="inline-block cursor-default rounded-[4px] border-[3px] border-bs-border bg-bs-accent px-3 sm:px-4 pb-1 pt-0.5 text-[#171717] shadow-[4px_4px_0_0_var(--bs-ink)]"
@@ -182,7 +188,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
 
         <motion.p
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: 0.34, delay: 0.16, ease: BLOCK_EASE }}
           className="mt-6 max-w-2xl text-base sm:text-lg lg:text-[1.1875rem] font-medium leading-relaxed text-bs-ink-muted"
         >
@@ -197,7 +203,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
           onSubmit={handleSubmit}
           noValidate
           initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.38, delay: 0.22, ease: BLOCK_EASE }}
           className="mt-8 sm:mt-10"
         >
@@ -312,7 +318,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
         {/* Clean clickable example starters */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           transition={{ duration: 0.34, delay: 0.3, ease: BLOCK_EASE }}
           className="mt-5 flex flex-wrap items-center gap-2"
         >
@@ -346,7 +352,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
         {/* Subtle divider line */}
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          animate={isLoaded ? { opacity: 1 } : { opacity: 0 }}
           transition={{ duration: 0.34, delay: 0.36, ease: BLOCK_EASE }}
           className="mt-10 border-t-2 border-bs-border/20 sm:mt-12"
         />
