@@ -2,9 +2,17 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Camera, Coffee, Laptop, Loader2, PenTool } from 'lucide-react';
+import {
+  ArrowRight,
+  Camera,
+  Coffee,
+  Laptop,
+  Loader2,
+  PenTool,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '@/src/components/auth/auth-provider';
+import { BlocksyLogo } from '@/src/components/ui';
 import { promptInputSchema } from '@/src/lib/validations/website';
 import { cn } from '@/src/lib/utils/cn';
 import { BLOCK_EASE, BLOCK_SPRING } from './motion-primitives';
@@ -122,8 +130,27 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative py-12 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-4xl">
+    <section className="relative flex min-h-[calc(100svh-4.125rem)] flex-col justify-center overflow-x-clip py-12 sm:py-16 lg:py-20">
+      {/* Subtle drafting-grid backdrop so the full-screen canvas feels intentional */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 [background-image:radial-gradient(color-mix(in_srgb,var(--bs-ink)_16%,transparent)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_78%_70%_at_50%_46%,#000_45%,transparent_100%)]"
+      />
+
+      <div className="mx-auto w-full max-w-4xl">
+        {/* Eyebrow badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: BLOCK_EASE }}
+          className="mb-5 sm:mb-6"
+        >
+          <span className="inline-flex items-center gap-2 rounded-[4px] border-2 border-bs-border bg-bs-surface px-3 py-1 text-xs font-extrabold tracking-tight text-bs-ink shadow-[2px_2px_0_0_var(--bs-ink)]">
+            <BlocksyLogo showWordmark={false} className="h-4 w-auto" />
+            AI Website Builder
+          </span>
+        </motion.div>
+
         {/* Bold two-line headline with stamped accent block */}
         <h1 className="font-display text-[2.65rem] sm:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-bs-ink text-balance">
           <motion.span
@@ -315,6 +342,14 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
             );
           })}
         </motion.div>
+
+        {/* Subtle divider line */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.34, delay: 0.36, ease: BLOCK_EASE }}
+          className="mt-10 border-t-2 border-bs-border/20 sm:mt-12"
+        />
       </div>
     </section>
   );

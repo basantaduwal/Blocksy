@@ -464,6 +464,8 @@ export function ProductPreview() {
                     <img
                       src={template.imageSrc}
                       alt={template.imageAlt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />

@@ -98,6 +98,8 @@ export function ExamplesSection({ onSelectPrompt }: ExamplesSectionProps) {
                         <img
                           src={template.imageSrc}
                           alt={template.imageAlt}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                         />
