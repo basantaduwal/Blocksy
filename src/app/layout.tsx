@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/src/components/auth/auth-provider';
 import { SmoothScrollProvider } from '@/src/components/providers/smooth-scroll-provider';
+import { PageLoader } from '@/src/components/ui/page-loader';
 import './globals.css';
 
 const bricolageGrotesque = Bricolage_Grotesque({
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
+        <PageLoader />
         <SmoothScrollProvider>
           <AuthProvider>{children}</AuthProvider>
         </SmoothScrollProvider>
