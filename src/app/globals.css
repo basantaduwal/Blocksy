@@ -131,33 +131,45 @@
   --bs-accent: #ff8a5b;
   --bs-accent-hover: #f47542;
   --bs-accent-ink: #171717;
+  --bs-secondary: #ffe66d;
+  --bs-secondary-ink: #171717;
 }
 .dark[data-accent="coral"] {
   --bs-accent: #ff8a5b;
   --bs-accent-hover: #ffa07a;
   --bs-accent-ink: #171717;
+  --bs-secondary: #ffe66d;
+  --bs-secondary-ink: #171717;
 }
 
 [data-accent="mint"] {
   --bs-accent: #a8e6cf;
   --bs-accent-hover: #8fd9be;
   --bs-accent-ink: #171717;
+  --bs-mint: #ffe66d;
+  --bs-mint-ink: #171717;
 }
 .dark[data-accent="mint"] {
   --bs-accent: #a8e6cf;
   --bs-accent-hover: #c0f0dd;
   --bs-accent-ink: #171717;
+  --bs-mint: #ffe66d;
+  --bs-mint-ink: #171717;
 }
 
 [data-accent="lavender"] {
   --bs-accent: #b8a1ff;
   --bs-accent-hover: #a388f8;
   --bs-accent-ink: #171717;
+  --bs-lavender: #ffe66d;
+  --bs-lavender-ink: #171717;
 }
 .dark[data-accent="lavender"] {
   --bs-accent: #b8a1ff;
   --bs-accent-hover: #cab8ff;
   --bs-accent-ink: #171717;
+  --bs-lavender: #ffe66d;
+  --bs-lavender-ink: #171717;
 }
 
 /* Map semantic tokens into Tailwind v4 utilities */
