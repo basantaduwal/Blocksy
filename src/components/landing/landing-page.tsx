@@ -90,9 +90,10 @@ export function LandingPageClient() {
           </div>
 
           {/* Rising content sheet that covers the hero as you scroll */}
-          <div className="relative z-10 w-full bg-bs-canvas border-t-[3px] border-bs-border shadow-[0_-18px_44px_rgba(23,23,23,0.12)] dark:shadow-[0_-18px_44px_rgba(0,0,0,0.48)]">
+          <div className="relative z-10 w-full bg-bs-canvas">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-              <ProductPreview />
+              <div className="border-t-2 border-bs-border">
+                <ProductPreview />
               <HowItWorksSection />
               <FeaturesSection />
               <ExamplesSection onSelectPrompt={handleSelectPrompt} />
@@ -139,6 +140,7 @@ export function LandingPageClient() {
                   </div>
                 </BlockReveal>
               </section>
+              </div>
             </div>
           </div>
         </main>

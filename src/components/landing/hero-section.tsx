@@ -315,22 +315,6 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
             );
           })}
         </motion.div>
-
-        {/* Quiet capability footer metadata */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.38 }}
-          className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-bs-ink-muted"
-        >
-          <span>12 validated section types</span>
-          <span aria-hidden="true">·</span>
-          <span>Isolated site styling</span>
-          <span aria-hidden="true">·</span>
-          <span>Visual properties inspector</span>
-          <span aria-hidden="true">·</span>
-          <span>React + Tailwind ZIP export</span>
-        </motion.div>
       </div>
     </section>
   );
