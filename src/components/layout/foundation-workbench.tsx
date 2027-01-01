@@ -209,8 +209,9 @@ export function FoundationWorkbench() {
                 All 8 Milestones Complete
               </h2>
               <p className="mt-2 max-w-2xl text-base leading-relaxed text-bs-ink-muted">
-                Every planned Blocksy milestone — from the design system through production
-                hardening and ZIP export — is shipped and verified.
+                All 8 core product milestones — from the design system through production hardening
+                and ZIP export — are shipped and verified. Paid subscriptions and usage quotas are
+                planned separately and are not active yet.
               </p>
             </div>
             <Badge variant="success" className="self-start sm:self-auto">
