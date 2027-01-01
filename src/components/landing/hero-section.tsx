@@ -122,7 +122,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative py-12 sm:py-16 lg:py-20 border-b-2 border-bs-border">
+    <section className="relative py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-4xl">
         {/* Bold two-line headline with stamped accent block */}
         <h1 className="font-display text-[2.65rem] sm:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-bs-ink text-balance">
@@ -132,7 +132,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
             transition={{ duration: 0.34, ease: BLOCK_EASE }}
             className="block"
           >
-            Turn plain words
+            Your ideas.
           </motion.span>
           <motion.span
             initial={{ opacity: 0, y: 14 }}
@@ -140,7 +140,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
             transition={{ duration: 0.34, delay: 0.06, ease: BLOCK_EASE }}
             className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2"
           >
-            <span>into real</span>
+            <span>Built into real</span>
             <motion.span
               initial={{ opacity: 0, scale: 0.86, rotate: -3.5, y: 6 }}
               animate={{ opacity: 1, scale: 1, rotate: -0.8, y: 0 }}

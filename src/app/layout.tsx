@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/src/components/auth/auth-provider';
+import { SmoothScrollProvider } from '@/src/components/providers/smooth-scroll-provider';
 import './globals.css';
 
 const bricolageGrotesque = Bricolage_Grotesque({
@@ -47,12 +48,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      data-scroll-behavior="smooth"
       className={`${bricolageGrotesque.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <SmoothScrollProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

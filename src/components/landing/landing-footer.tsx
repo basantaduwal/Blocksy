@@ -3,7 +3,7 @@ import { BlocksyLogo } from '@/src/components/ui';
 
 export function LandingFooter() {
   return (
-    <footer className="border-t-2 border-bs-border bg-bs-surface">
+    <footer className="relative z-10 border-t-2 border-bs-border bg-bs-surface">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xs">

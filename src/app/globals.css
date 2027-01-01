@@ -223,7 +223,6 @@
     background-color: var(--bs-canvas);
     color: var(--bs-ink);
     font-family: var(--bs-font-body);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -275,9 +274,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
