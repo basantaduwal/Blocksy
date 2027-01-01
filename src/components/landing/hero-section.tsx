@@ -267,7 +267,7 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
           </motion.div>
 
           {/* Inline feedback row */}
-          <div className="mt-2.5 flex min-h-5 flex-wrap items-center justify-between gap-2 px-0.5 text-xs">
+          <div className="mt-4 flex min-h-5 flex-wrap items-center justify-between gap-2 px-0.5 text-xs">
             <AnimatePresence mode="wait">
               {error ? (
                 <motion.p
