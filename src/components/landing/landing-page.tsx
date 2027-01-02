@@ -11,7 +11,7 @@ import { useThemeSync } from '@/src/hooks/use-theme';
 import { ExamplesSection } from './examples-section';
 import { FaqSection } from './faq-section';
 import { FeaturesSection } from './features-section';
-import { HeroBlockWipeStage } from './hero-block-wipe';
+import { HeroBlockWipeStage, SectionBlendDivider } from './hero-block-wipe';
 import { HeroSection } from './hero-section';
 import { HowItWorksSection } from './how-it-works-section';
 import { LandingFooter } from './landing-footer';
@@ -48,8 +48,10 @@ export function LandingPageClient() {
             hero={<HeroSection prompt={prompt} onPromptChange={setPrompt} />}
           />
 
-          {/* Main homepage sections following the locked accent block wipe */}
-          <div className="relative z-20 w-full border-t-2 border-bs-border bg-bs-canvas">
+          <SectionBlendDivider />
+
+          {/* Main homepage sections following the blended accent block wipe */}
+          <div className="relative z-20 w-full bg-bs-canvas">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
               <ProductPreview />
               <HowItWorksSection />

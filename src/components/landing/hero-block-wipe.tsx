@@ -337,7 +337,7 @@ function StatementBandAnimated({
   return (
     <div
       aria-hidden={!interactive}
-      className="mx-auto flex h-full w-full max-w-6xl flex-col justify-between px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:px-8 text-[#171717]"
+      className="mx-auto flex h-full w-full max-w-6xl flex-col justify-between px-4 pb-14 pt-20 sm:px-6 sm:pb-20 sm:pt-24 lg:px-8 text-[#171717]"
     >
       <div className="my-auto grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <motion.div
@@ -535,3 +535,123 @@ export function HeroBlockWipeStage({ hero }: HeroBlockWipeStageProps) {
     </div>
   );
 }
+
+interface ExitStepConfig {
+  id: string;
+  /** Starting mid-tint height (%) and canvas step height (%) for the two-tier blend */
+  midFrom: number;
+  midTo: number;
+  canvasFrom: number;
+  canvasTo: number;
+  glyph?: string;
+  hideOnMobile?: boolean;
+}
+
+const EXIT_STEPS: ExitStepConfig[] = [
+  { id: 'e0', midFrom: 58, midTo: 82, canvasFrom: 28, canvasTo: 66, glyph: '+' },
+  { id: 'e1', midFrom: 34, midTo: 64, canvasFrom: 12, canvasTo: 48 },
+  { id: 'e2', midFrom: 66, midTo: 88, canvasFrom: 36, canvasTo: 72, glyph: '▫', hideOnMobile: true },
+  { id: 'e3', midFrom: 24, midTo: 54, canvasFrom: 6, canvasTo: 42, glyph: '▪' },
+  { id: 'e4', midFrom: 54, midTo: 80, canvasFrom: 26, canvasTo: 64, hideOnMobile: true },
+  { id: 'e5', midFrom: 38, midTo: 68, canvasFrom: 16, canvasTo: 52, glyph: ':' },
+  { id: 'e6', midFrom: 62, midTo: 86, canvasFrom: 32, canvasTo: 68, glyph: '+' },
+];
+
+function ExitStepColumn({
+  step,
+  progress,
+}: {
+  step: ExitStepConfig;
+  progress: MotionValue<number>;
+}) {
+  const midY = useTransform(progress, [0, 1], [`${100 - step.midFrom}%`, `${100 - step.midTo}%`]);
+  const canvasY = useTransform(
+    progress,
+    [0, 1],
+    [`${100 - step.canvasFrom}%`, `${100 - step.canvasTo}%`]
+  );
+
+  return (
+    <div
+      className={[
+        'relative h-full overflow-hidden -ml-[1px] w-[calc(100%+2px)]',
+        step.hideOnMobile ? 'hidden sm:block' : 'block',
+      ].join(' ')}
+    >
+      {/* Mid-tone transition block softening accent into canvas */}
+      <motion.div
+        style={{ y: midY }}
+        className="absolute inset-0 bg-[color-mix(in_srgb,var(--bs-accent)_38%,var(--bs-canvas))] will-change-transform"
+      >
+        {step.glyph ? (
+          <span className="absolute left-4 top-3 font-mono text-xs font-bold text-[#171717]/25 select-none">
+            {step.glyph}
+          </span>
+        ) : null}
+      </motion.div>
+
+      {/* Final canvas block rising softly into the seam */}
+      <motion.div
+        style={{ y: canvasY }}
+        className="absolute inset-0 bg-bs-canvas will-change-transform"
+      />
+    </div>
+  );
+}
+
+/**
+ * Soft stepped block-and-dot dissolve that blends the full-bleed accent band cleanly into the
+ * neutral canvas section below, replacing a harsh 2px horizontal cutoff.
+ */
+export function SectionBlendDivider() {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="relative z-20 h-28 sm:h-36 w-full overflow-hidden bg-bs-accent"
+    >
+      {/* Subtle tonal gradient bridging accent into canvas behind the stepped blocks */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bs-accent via-[color-mix(in_srgb,var(--bs-accent)_55%,var(--bs-canvas))] to-bs-canvas" />
+
+      {/* Whisper of drafting dots echoing the hero & wipe texture */}
+      <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(color-mix(in_srgb,var(--bs-ink)_14%,transparent)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.55)_45%,transparent_100%)]" />
+
+      {/* Stepped two-tone geometric blocks (static for reduced motion, scroll-scrubbed otherwise) */}
+      <div className="pointer-events-none absolute inset-0 grid grid-cols-5 sm:grid-cols-7">
+        {EXIT_STEPS.map((step) =>
+          prefersReducedMotion ? (
+            <div
+              key={step.id}
+              className={[
+                'relative h-full overflow-hidden -ml-[1px] w-[calc(100%+2px)]',
+                step.hideOnMobile ? 'hidden sm:block' : 'block',
+              ].join(' ')}
+            >
+              <div
+                style={{ top: `${100 - step.midFrom}%` }}
+                className="absolute inset-x-0 bottom-0 bg-[color-mix(in_srgb,var(--bs-accent)_38%,var(--bs-canvas))]"
+              />
+              <div
+                style={{ top: `${100 - step.canvasFrom}%` }}
+                className="absolute inset-x-0 bottom-0 bg-bs-canvas"
+              />
+            </div>
+          ) : (
+            <ExitStepColumn key={step.id} step={step} progress={scrollYProgress} />
+          )
+        )}
+      </div>
+
+      {/* Seamless solid canvas seal at the bottom pixel edge */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-bs-canvas" />
+    </div>
+  );
+}
+
