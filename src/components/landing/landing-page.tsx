@@ -1,22 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useLenis } from 'lenis/react';
-import {
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { useAuth } from '@/src/components/auth/auth-provider';
 import { Button } from '@/src/components/ui';
 import { useThemeSync } from '@/src/hooks/use-theme';
 import { ExamplesSection } from './examples-section';
 import { FaqSection } from './faq-section';
 import { FeaturesSection } from './features-section';
+import { HeroBlockWipeStage } from './hero-block-wipe';
 import { HeroSection } from './hero-section';
 import { HowItWorksSection } from './how-it-works-section';
 import { LandingFooter } from './landing-footer';
@@ -29,43 +24,18 @@ export function LandingPageClient() {
   useThemeSync();
   const { user } = useAuth();
   const lenis = useLenis();
-  const prefersReducedMotion = useReducedMotion();
   const [prompt, setPrompt] = useState('');
-  const heroWrapperRef = useRef<HTMLDivElement>(null);
-  const [coverDistance, setCoverDistance] = useState(640);
-
-  const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, coverDistance], [0, -56]);
-  const heroScale = useTransform(scrollY, [0, coverDistance], [1, 0.955]);
-  const heroOpacity = useTransform(scrollY, [0, coverDistance * 0.85, coverDistance], [1, 0.65, 0.2]);
-
-  useEffect(() => {
-    const update = () => {
-      const el = heroWrapperRef.current;
-      if (!el) return;
-      setCoverDistance(Math.max(el.offsetHeight, 360));
-    };
-
-    update();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
-    if (heroWrapperRef.current) observer?.observe(heroWrapperRef.current);
-    window.addEventListener('resize', update);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', update);
-    };
-  }, []);
 
   const handleSelectPrompt = (nextPrompt: string) => {
     setPrompt(nextPrompt);
     if (lenis) {
-      lenis.scrollTo(0, { duration: 0.85 });
+      lenis.scrollTo(0, { duration: 0.9 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.setTimeout(() => {
       document.getElementById('hero-prompt-input')?.focus({ preventScroll: true });
-    }, 550);
+    }, 600);
   };
 
   return (
@@ -74,25 +44,14 @@ export function LandingPageClient() {
         <LandingHeader />
 
         <main className="w-full flex-1">
-          {/* Pinned hero layer — recedes gently as the next sheet slides over it */}
-          <div ref={heroWrapperRef} className="sticky top-16 z-0 w-full bg-bs-canvas">
-            <motion.div
-              style={
-                prefersReducedMotion
-                  ? undefined
-                  : { y: heroY, scale: heroScale, opacity: heroOpacity, transformOrigin: '50% 25%' }
-              }
-              className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 will-change-transform"
-            >
-              <HeroSection prompt={prompt} onPromptChange={setPrompt} />
-            </motion.div>
-          </div>
+          <HeroBlockWipeStage
+            hero={<HeroSection prompt={prompt} onPromptChange={setPrompt} />}
+          />
 
-          {/* Rising content sheet that covers the hero as you scroll */}
-          <div className="relative z-10 w-full bg-bs-canvas">
+          {/* Main homepage sections following the locked accent block wipe */}
+          <div className="relative z-20 w-full border-t-2 border-bs-border bg-bs-canvas">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-              <div className="border-t-2 border-bs-border">
-                <ProductPreview />
+              <ProductPreview />
               <HowItWorksSection />
               <FeaturesSection />
               <ExamplesSection onSelectPrompt={handleSelectPrompt} />
@@ -108,8 +67,8 @@ export function LandingPageClient() {
                         Ready to draft your next website?
                       </h2>
                       <p className="mt-2 text-sm sm:text-base text-[#171717]/80">
-                        Create a free account to generate structured sites, refine them visually or with AI
-                        edits, and export clean React + Tailwind code.
+                        Create a free account to generate structured sites, refine them visually or
+                        with AI edits, and export clean React + Tailwind code.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -139,7 +98,6 @@ export function LandingPageClient() {
                   </div>
                 </BlockReveal>
               </section>
-              </div>
             </div>
           </div>
         </main>

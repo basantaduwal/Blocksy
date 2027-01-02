@@ -349,13 +349,6 @@ export function HeroSection({ prompt, onPromptChange }: HeroSectionProps) {
           })}
         </motion.div>
 
-        {/* Subtle divider line */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isLoaded ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.34, delay: 0.36, ease: BLOCK_EASE }}
-          className="mt-10 border-t-2 border-bs-border/20 sm:mt-12"
-        />
       </div>
     </section>
   );
