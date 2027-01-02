@@ -29,6 +29,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.APP_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : 'https://blocksy10.vercel.app')
+  ),
   title: 'Blocksy',
   description:
     'From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.',
