@@ -28,13 +28,29 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+function resolveMetadataBase(): URL {
+  const candidates = [
+    process.env.APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    'https://blocksy10.vercel.app',
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      return new URL(candidate);
+    } catch {
+      // Ignore placeholder or malformed URLs (e.g. "MY_APP_URL")
+    }
+  }
+
+  return new URL('https://blocksy10.vercel.app');
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.APP_URL ||
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : 'https://blocksy10.vercel.app')
-  ),
+  metadataBase: resolveMetadataBase(),
   title: 'Blocksy',
   description:
     'From an idea to a website, in seconds. AI-powered website generator with a Modern Neubrutalist studio interface.',
